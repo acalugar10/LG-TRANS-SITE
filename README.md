@@ -2,6 +2,8 @@
 
 A redesign of lgtrans.ro. This is a preview; the live site is unchanged.
 
+Preview: https://acalugar10.github.io/LG-TRANS-SITE/
+
 ## View the site
 
 Open `index.html` in a browser. Fonts and the map need an internet connection.
@@ -27,4 +29,9 @@ Then reload the page in your browser.
 
 1. Pull the latest version before you start.
 2. Make your changes and check them in the browser.
-3. Commit and push, including the regenerated `.html` files.
+3. Commit, including the regenerated `.html` files.
+4. Push to both branches; the preview is served from `gh-pages`:
+
+```sh
+git push origin main main:gh-pages
+```
