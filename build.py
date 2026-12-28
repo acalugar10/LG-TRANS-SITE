@@ -113,7 +113,7 @@ page("index.html","LG Trans – Transport Silo din România", hero + STATS + f''
 <section class="section">{head("Ce facem","Serviciile noastre")}{services}</section>
 <section class="section split">
   <div class="collage reveal"><img src="{I}g11.jpg" alt="Camion LG Trans acoperit de zăpadă" loading="lazy"><img src="{I}g14.jpg" alt="Flota LG Trans" loading="lazy"></div>
-  <div class="reveal"><p class="eyebrow">Despre LG Trans</p><h2>Experți cu renume</h2>
+  <div class="reveal"><p class="eyebrow">Despre LG Trans</p><h2>Experți cu renume<span class="red-dot" aria-hidden="true"></span></h2>
     <p>LG Trans are o echipă de peste <b>170 de angajați</b> și are un număr de peste <b>100 de camioane</b> care circulă atât la nivel național, cât și internațional.</p>
     <a class="btn" href="despre.html">Vezi mai multe</a></div>
 </section>

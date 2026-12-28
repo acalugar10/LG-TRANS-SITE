@@ -143,3 +143,6 @@ span.face{display:grid;place-items:center;background:linear-gradient(135deg,var(
 }
 @media(max-width:520px){.tiles{grid-template-columns:1fr}.dots{left:var(--pad);right:auto}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}.js .reveal{opacity:1;transform:none}}
+
+.red-dot{display:inline-block;width:10px;height:10px;background:#d91a21;border-radius:50%;box-shadow:0 0 10px #d91a21;margin-left:8px;vertical-align:middle;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
