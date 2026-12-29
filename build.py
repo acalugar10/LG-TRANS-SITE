@@ -86,7 +86,7 @@ slides = [("g5.jpg",),("g7.png",),("g12.jpg",),("g16.jpg",)]
 hero = '<section class="hero"><div class="slides">' + "".join(
     f'<div class="slide{" on" if i==0 else ""}" style="background-image:url({I}{s[0]})"></div>' for i,s in enumerate(slides)) + f'''</div>
   <div class="hero-body">
-    <p class="eyebrow">Transport silo · Național & internațional</p>
+    <p class="eyebrow">Transport silo · Național & Internațional</p>
     <h1>Dacă vrei <em>SILO</em><br><span>(Aici vei găsi)!</span></h1>
     <p>Suntem una dintre cele mai mari companii de transport silo din România, cu peste 20 de ani de experiență.</p>
     <div class="actions"><a class="btn" href="tel:{PHONE_T}">Contactează-ne acum</a><a class="btn btn-ghost" href="servicii.html">Vezi serviciile</a></div>
