@@ -1,185 +1,451 @@
-# Generates the 5 pages. Edit content here, then run: python3 build.py
-PHONE, PHONE_T = "+40 757 104 373", "+40757104373"
-PHONE2, PHONE2_T = "+40 786 315 663", "+40786315663"
-MAIL = "office@lgtrans.ro"
-MAP = "https://www.google.com/maps/place/LG+Trans/@46.5880188,23.7541062,16.52z/data=!4m5!3m4!1s0x474968d9fb2b2a09:0xefb7c021ce2208b!8m2!3d46.5884956!4d23.7540144"
-I = "assets/img/"
+# This file creates the 5 pages of the website.
+# Edit the text here, then run:  python3 build.py
+#
+# How it is organised:
+#   1. Company details     (phone numbers, email, address links)
+#   2. Menu
+#   3. Building blocks     (pieces of HTML used on more than one page)
+#   4. The pages           (home, services, about, gallery, contact)
 
-NAV = [("index.html","Acasă"),("servicii.html","Servicii"),("despre.html","Despre noi"),
-       ("https://careers.lgtrans.ro/","Alătură-te echipei!"),("galerie.html","Galerie"),("contact.html","Contact")]
-SUB = [("despre.html#cine-suntem","Cine Suntem"),("despre.html#echipa","Echipa Noastră"),("despre.html#certificate","Certificate")]
 
-def page(name, title, body):
-    links = ""
-    for href, label in NAV:
-        cur = ' class="active" aria-current="page"' if href == name else ""
-        a = f'<a href="{href}"{cur}>{label}</a>'
-        if href == "despre.html":
-            a = f'<div class="has-sub">{a}<div class="sub">' + "".join(f'<a href="{h}">{l}</a>' for h,l in SUB) + "</div></div>"
-        links += a
-    html = f"""<!DOCTYPE html>
+# ============================================================
+# 1. Company details
+# ============================================================
+
+MAIN_PHONE = "+40 757 104 373"          # as shown on the page
+MAIN_PHONE_LINK = "+40757104373"        # as dialled when clicked
+SECOND_PHONE = "+40 786 315 663"
+SECOND_PHONE_LINK = "+40786315663"
+OFFICE_EMAIL = "office@lgtrans.ro"
+GOOGLE_MAPS_LINK = "https://www.google.com/maps/place/LG+Trans/@46.5880188,23.7541062,16.52z/data=!4m5!3m4!1s0x474968d9fb2b2a09:0xefb7c021ce2208b!8m2!3d46.5884956!4d23.7540144"
+IMAGE_FOLDER = "assets/img/"
+
+
+# ============================================================
+# 2. Menu
+# ============================================================
+
+# (link, text shown in the menu)
+MENU_ITEMS = [
+    ("index.html", "Acasă"),
+    ("servicii.html", "Servicii"),
+    ("despre.html", "Despre noi"),
+    ("https://careers.lgtrans.ro/", "Alătură-te echipei!"),
+    ("galerie.html", "Galerie"),
+    ("contact.html", "Contact"),
+]
+
+# The drop-down list under "Despre noi"
+ABOUT_SUBMENU_ITEMS = [
+    ("despre.html#cine-suntem", "Cine Suntem"),
+    ("despre.html#echipa", "Echipa Noastră"),
+    ("despre.html#certificate", "Certificate"),
+]
+
+
+# ============================================================
+# 3. Building blocks
+# ============================================================
+
+def build_menu(current_file_name):
+    """Returns the menu links, highlighting the page we are on."""
+    menu_html = ""
+    for link, text in MENU_ITEMS:
+        current_page_attributes = ""
+        if link == current_file_name:
+            current_page_attributes = ' class="is-current-page" aria-current="page"'
+
+        item_html = f'<a href="{link}"{current_page_attributes}>{text}</a>'
+
+        if link == "despre.html":
+            submenu_links = ""
+            for submenu_link, submenu_text in ABOUT_SUBMENU_ITEMS:
+                submenu_links += f'<a href="{submenu_link}">{submenu_text}</a>'
+            item_html = f'<div class="has-submenu">{item_html}<div class="submenu">{submenu_links}</div></div>'
+
+        menu_html += item_html
+    return menu_html
+
+
+def save_page(file_name, page_title, page_content):
+    """Wraps the content with the header and footer, then writes the file."""
+    menu_html = build_menu(file_name)
+    page_html = f"""<!DOCTYPE html>
 <html lang="ro">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{title}</title>
+<title>{page_title}</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="description" content="LG Trans – companie de transport silo din România, fondată în 2002. Transport rutier silo, curățare silo, service camioane și remorci.">
-<link rel="icon" href="{I}logo.png">
+<link rel="icon" href="{IMAGE_FOLDER}logo.png">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,500;0,600;0,700;1,700&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css">
-<script>document.documentElement.classList.add('js')</script>
+<script>document.documentElement.classList.add('has-javascript')</script>
 </head>
 <body>
-<header class="header">
-  <a class="logo" href="index.html"><img src="{I}logo.png" alt="LG Trans Silo Transport"></a>
-  <button class="burger" aria-label="Meniu" aria-expanded="false"><span></span><span></span><span></span></button>
-  <nav class="nav">{links}
-    <span class="lang"><b>RO</b><a href="http://en.lgtrans.ro">EN</a></span>
+<header class="site-header">
+  <a class="logo" href="index.html"><img src="{IMAGE_FOLDER}logo.png" alt="LG Trans Silo Transport"></a>
+  <button class="menu-button" aria-label="Meniu" aria-expanded="false"><span></span><span></span><span></span></button>
+  <nav class="main-menu">{menu_html}
+    <span class="language-switch"><b>RO</b><a href="http://en.lgtrans.ro">EN</a></span>
   </nav>
 </header>
 <main>
-{body}
+{page_content}
 </main>
-<section class="cta reveal">
-  <div><p class="eyebrow">Contact direct</p><h2>Vrei să afli mai multe?</h2></div>
-  <a class="btn btn-light" href="tel:{PHONE_T}">Sună acum</a>
+<section class="contact-banner fade-in">
+  <div><p class="section-label">Contact direct</p><h2>Vrei să afli mai multe?</h2></div>
+  <a class="button button-white" href="tel:{MAIN_PHONE_LINK}">Sună acum</a>
 </section>
-<footer class="footer">
-  <div class="foot-grid">
-    <div><img src="{I}logo.png" alt="LG Trans" class="foot-logo"><p>Transport silo din 2002.</p></div>
+<footer class="site-footer">
+  <div class="footer-columns">
+    <div><img src="{IMAGE_FOLDER}logo.png" alt="LG Trans" class="footer-logo"><p>Transport silo din 2002.</p></div>
     <div><h3>Contact</h3>
-      <p>Email: <a href="mailto:{MAIL}">{MAIL}</a></p>
-      <p>Telefon: <a href="tel:{PHONE_T}">{PHONE}</a></p>
-      <p>Telefon: <a href="tel:{PHONE2_T}">{PHONE2}</a></p>
-      <p>Sediu: <a href="{MAP}" target="_blank" rel="noopener">Str. Clujului nr. 97, RO-401180, Turda, România</a></p>
+      <p>Email: <a href="mailto:{OFFICE_EMAIL}">{OFFICE_EMAIL}</a></p>
+      <p>Telefon: <a href="tel:{MAIN_PHONE_LINK}">{MAIN_PHONE}</a></p>
+      <p>Telefon: <a href="tel:{SECOND_PHONE_LINK}">{SECOND_PHONE}</a></p>
+      <p>Sediu: <a href="{GOOGLE_MAPS_LINK}" target="_blank" rel="noopener">Str. Clujului nr. 97, RO-401180, Turda, România</a></p>
       <p><a href="https://www.facebook.com/LG-Trans-171861509527927" target="_blank" rel="noopener">Facebook ↗</a></p>
     </div>
     <div><h3>Date Companie</h3>
       <p>LG TRANS SRL</p><p>CUI: 14871250</p><p>CIF: J12/1704/2002</p><p>Sediu Social: Turda, Str. Clujului, Nr. 97</p>
     </div>
   </div>
-  <p class="copy">© LG Trans SRL</p>
+  <p class="copyright">© LG Trans SRL</p>
 </footer>
-<div class="lightbox" role="dialog" aria-modal="true" aria-label="Imagine mărită" hidden>
-  <button class="lb-close" aria-label="Închide">✕</button><button class="lb-prev" aria-label="Anterioara">‹</button>
-  <img alt=""><button class="lb-next" aria-label="Următoarea">›</button><span class="lb-count"></span>
+<div class="photo-viewer" role="dialog" aria-modal="true" aria-label="Imagine mărită" hidden>
+  <button class="photo-viewer-close" aria-label="Închide">✕</button><button class="photo-viewer-previous" aria-label="Anterioara">‹</button>
+  <img alt=""><button class="photo-viewer-next" aria-label="Următoarea">›</button><span class="photo-viewer-counter"></span>
 </div>
 <script src="assets/main.js"></script>
 </body>
 </html>
 """
-    open(name, "w", encoding="utf-8").write(html)
+    with open(file_name, "w", encoding="utf-8") as page_file:
+        page_file.write(page_html)
 
-def phero(title, sub, img):
-    return f'''<section class="phero" style="--photo:url('img/{img}')"><p class="eyebrow">LG Trans</p><h1>{title}</h1><p>{sub}</p></section>'''
 
-def head(eyebrow, title):
-    return f'<div class="shead reveal"><p class="eyebrow">{eyebrow}</p><h2>{title}</h2></div>'
+def build_page_banner(title, subtitle, photo_file):
+    """The large photo with a title at the top of the inner pages."""
+    return f'''<section class="page-banner" style="--banner-photo:url('img/{photo_file}')"><p class="section-label">LG Trans</p><h1>{title}</h1><p>{subtitle}</p></section>'''
 
-STATS = '<div class="stats reveal">' + "".join(
-    f'<div><strong><span data-count="{n}">{n}</span>{s}</strong><small>{l}</small></div>'
-    for n,s,l in [(106,"","ansambluri silo în flotă"),(170,"+","angajați"),(700000,"+","tone transportate anual"),(20,"+","ani de experiență")]) + "</div>"
 
-# ---------- Acasă
-slides = [("g5.jpg",),("g7.png",),("g12.jpg",),("g16.jpg",)]
-hero = '<section class="hero"><div class="slides">' + "".join(
-    f'<div class="slide{" on" if i==0 else ""}" style="background-image:url({I}{s[0]})"></div>' for i,s in enumerate(slides)) + f'''</div>
-  <div class="hero-body">
-    <p class="eyebrow">Transport silo · Național & Internațional</p>
+def build_section_heading(small_label, title):
+    """A small red label with a big title under it."""
+    return f'<div class="section-heading fade-in"><p class="section-label">{small_label}</p><h2>{title}</h2></div>'
+
+
+def build_key_figures():
+    """The row of big numbers (used on the home and about pages)."""
+    # (number, sign after the number, description)
+    key_figures = [
+        (106, "", "ansambluri silo în flotă"),
+        (170, "+", "angajați"),
+        (700000, "+", "tone transportate anual"),
+        (20, "+", "ani de experiență"),
+    ]
+    figures_html = ""
+    for number, sign, description in key_figures:
+        figures_html += f'<div><strong><span data-count="{number}">{number}</span>{sign}</strong><small>{description}</small></div>'
+    return f'<div class="stats fade-in">{figures_html}</div>'
+
+
+# ============================================================
+# 4a. Home page (Acasă)
+# ============================================================
+
+def build_slideshow():
+    """The big changing photo at the top of the home page."""
+    slide_photos = ["g5.jpg", "g7.png", "g12.jpg", "g16.jpg"]
+
+    slides_html = ""
+    dots_html = ""
+    for position, photo_file in enumerate(slide_photos):
+        is_first = position == 0
+        slide_classes = "slide is-current" if is_first else "slide"
+        dot_classes = " class=is-current" if is_first else ""
+        slides_html += f'<div class="{slide_classes}" style="background-image:url({IMAGE_FOLDER}{photo_file})"></div>'
+        dots_html += f'<button aria-label="Imaginea {position + 1}"{dot_classes}></button>'
+
+    return f'''<section class="hero"><div class="slides">{slides_html}</div>
+  <div class="hero-content">
+    <p class="section-label">Transport silo · Național & Internațional</p>
     <h1>Dacă vrei <em>SILO</em><br><span>(Aici vei găsi)!</span></h1>
     <p>Suntem una dintre cele mai mari companii de transport silo din România, cu peste 20 de ani de experiență.</p>
-    <div class="actions"><a class="btn" href="tel:{PHONE_T}">Contactează-ne acum</a><a class="btn btn-ghost" href="servicii.html">Vezi serviciile</a></div>
+    <div class="actions"><a class="button" href="tel:{MAIN_PHONE_LINK}">Contactează-ne acum</a><a class="button button-outline" href="servicii.html">Vezi serviciile</a></div>
   </div>
-  <div class="dots">''' + "".join(f'<button aria-label="Imaginea {i+1}"{" class=on" if i==0 else ""}></button>' for i in range(len(slides))) + '</div></section>'
+  <div class="slide-dots">{dots_html}</div></section>'''
 
-cards = [("g6.jpg","Transport rutier Silo","Transportul silo este nucleul companiei noastre și activăm de peste 20 de ani.","transport"),
-         ("silo.jpg","Curățare Silo","Fiecare încărcătură este precedată de un proces de curățare care reprezintă o etapă fundamentală pentru o livrare calitativă.","curatare"),
-         ("service.jpg","Service pentru camioane și remorci","Atât pentru flota noastră cât și pentru părți terțe, împreună cu o echipă competentă asigurăm o întreținere corespunzătoare.","service")]
-services = '<div class="cards">' + "".join(f'''<article class="card reveal"><div class="shot"><img src="{I}{img}" alt="{t}" loading="lazy"></div>
-  <span class="num">0{n}</span><h3><a href="servicii.html#{a}">{t}</a></h3><p>{d}</p><a class="more" href="tel:{PHONE_T}">Contactează-ne acum →</a></article>''' for n,(img,t,d,a) in enumerate(cards,1)) + "</div>"
 
-values = [("Încredere","Activând din 2002, în tot acest timp am ajuns să fim printre cei mai buni la ceea ce facem și să dezvoltăm o echipă formată din profesioniști. Serviciile noastre sunt printre cele mai rapide și mai sigure."),
-          ("Profesionalism","Suntem serioși în ceea ce facem, iar certificatele de specializare a fiecăruia arată că ne place să tratăm munca cu seriozitate și implicare maximă."),
-          ("Respect","Punem accent pe respect, atât în echipă cât și în exterior. Clienții noștri sunt eroii noștri, astfel că ne străduim să le oferim cea mai bună experiență de care au avut parte lucrând cu noi.")]
-clients = ["Ciech","Lafarge Holcim","Agrana","Agrifirm","MOL","BorsodChem"]
-logos = "".join(f'<li><img src="{I}client{i}.png" alt="{c}"></li>' for i,c in enumerate(clients,1))
-press = [("press24.png","Tranzit / Trafic Media","https://traficmedia.ro/o-oportunitate-fructificata-cu-succes/"),
-         ("press26.png","HotNews","https://economie.hotnews.ro/stiri-companii-23488709-campioni-business-clubul-antreprenorilor-care-doresc-schimbe-viitorul-5-firme-fost-premiate-cluj.htm"),
-         ("press25.png","RoadStars","https://roadstars.mercedes-benz-trucks.com/ro_RO/magazine/2018/august/lg-trans-the-largest-romanian-silo-transport-company.html"),
-         ("press27.png","Turda News","https://turdanews.net/care-sunt-cei-mai-mari-angajatori-din-turda-si-campia-turzii-afla-acum-topul-local/")]
+def build_service_cards():
+    """The three service boxes on the home page."""
+    # (photo, title, description, section name on the services page)
+    services = [
+        ("g6.jpg", "Transport rutier Silo",
+         "Transportul silo este nucleul companiei noastre și activăm de peste 20 de ani.",
+         "transport"),
+        ("silo.jpg", "Curățare Silo",
+         "Fiecare încărcătură este precedată de un proces de curățare care reprezintă o etapă fundamentală pentru o livrare calitativă.",
+         "curatare"),
+        ("service.jpg", "Service pentru camioane și remorci",
+         "Atât pentru flota noastră cât și pentru părți terțe, împreună cu o echipă competentă asigurăm o întreținere corespunzătoare.",
+         "service"),
+    ]
+    cards_html = ""
+    for card_number, (photo_file, title, description, section_name) in enumerate(services, start=1):
+        cards_html += f'''<article class="service-card fade-in"><div class="card-photo"><img src="{IMAGE_FOLDER}{photo_file}" alt="{title}" loading="lazy"></div>
+  <span class="card-number">0{card_number}</span><h3><a href="servicii.html#{section_name}">{title}</a></h3><p>{description}</p><a class="card-link" href="tel:{MAIN_PHONE_LINK}">Contactează-ne acum →</a></article>'''
+    return f'<div class="service-cards">{cards_html}</div>'
 
-page("index.html","LG Trans – Transport Silo din România", hero + STATS + f'''
-<section class="section" id="ce-facem">{head("Ce facem","Serviciile noastre")}{services}</section>
-<section class="section split">
-  <div class="collage reveal"><img src="{I}g11.jpg" alt="Camion LG Trans acoperit de zăpadă" loading="lazy"><img src="{I}g14.jpg" alt="Flota LG Trans" loading="lazy"></div>
-  <div class="reveal"><p class="eyebrow">Despre LG Trans</p><h2>Experți cu renume<span class="red-dot" aria-hidden="true"></span></h2>
+
+def build_company_values():
+    """The three boxes: trust, professionalism, respect."""
+    company_values = [
+        ("Încredere", "Activând din 2002, în tot acest timp am ajuns să fim printre cei mai buni la ceea ce facem și să dezvoltăm o echipă formată din profesioniști. Serviciile noastre sunt printre cele mai rapide și mai sigure."),
+        ("Profesionalism", "Suntem serioși în ceea ce facem, iar certificatele de specializare a fiecăruia arată că ne place să tratăm munca cu seriozitate și implicare maximă."),
+        ("Respect", "Punem accent pe respect, atât în echipă cât și în exterior. Clienții noștri sunt eroii noștri, astfel că ne străduim să le oferim cea mai bună experiență de care au avut parte lucrând cu noi."),
+    ]
+    values_html = ""
+    for title, description in company_values:
+        values_html += f'<article class="fade-in"><h3>{title}</h3><p>{description}</p></article>'
+    return f'<div class="values">{values_html}</div>'
+
+
+def build_client_logos():
+    # The logo files are client1.png, client2.png, ... in this same order.
+    client_names = ["Ciech", "Lafarge Holcim", "Agrana", "Agrifirm", "MOL", "BorsodChem"]
+    logos_html = ""
+    for logo_number, client_name in enumerate(client_names, start=1):
+        logos_html += f'<li><img src="{IMAGE_FOLDER}client{logo_number}.png" alt="{client_name}"></li>'
+    return f'<ul class="logo-grid fade-in">{logos_html}</ul>'
+
+
+def build_press_logos():
+    # (logo file, publication name, link to the article)
+    press_articles = [
+        ("press24.png", "Tranzit / Trafic Media", "https://traficmedia.ro/o-oportunitate-fructificata-cu-succes/"),
+        ("press26.png", "HotNews", "https://economie.hotnews.ro/stiri-companii-23488709-campioni-business-clubul-antreprenorilor-care-doresc-schimbe-viitorul-5-firme-fost-premiate-cluj.htm"),
+        ("press25.png", "RoadStars", "https://roadstars.mercedes-benz-trucks.com/ro_RO/magazine/2018/august/lg-trans-the-largest-romanian-silo-transport-company.html"),
+        ("press27.png", "Turda News", "https://turdanews.net/care-sunt-cei-mai-mari-angajatori-din-turda-si-campia-turzii-afla-acum-topul-local/"),
+    ]
+    logos_html = ""
+    for logo_file, publication_name, article_link in press_articles:
+        logos_html += f'<li><a href="{article_link}" target="_blank" rel="noopener"><img src="{IMAGE_FOLDER}{logo_file}" alt="{publication_name}"></a></li>'
+    return f'<ul class="logo-grid press-logos fade-in">{logos_html}</ul>'
+
+
+def build_home_page():
+    page_content = build_slideshow() + build_key_figures() + f'''
+<section class="section" id="ce-facem">{build_section_heading("Ce facem", "Serviciile noastre")}{build_service_cards()}</section>
+<section class="section two-columns">
+  <div class="photo-collage fade-in"><img src="{IMAGE_FOLDER}g11.jpg" alt="Camion LG Trans acoperit de zăpadă" loading="lazy"><img src="{IMAGE_FOLDER}g14.jpg" alt="Flota LG Trans" loading="lazy"></div>
+  <div class="fade-in"><p class="section-label">Despre LG Trans</p><h2>Experți cu renume<span class="red-dot" aria-hidden="true"></span></h2>
     <p>LG Trans are o echipă de peste <b>170 de angajați</b> și are un număr de peste <b>100 de camioane</b> care circulă atât la nivel național, cât și internațional.</p>
-    <a class="btn" href="despre.html">Vezi mai multe</a></div>
+    <a class="button" href="despre.html">Vezi mai multe</a></div>
 </section>
-<section class="section">{head("Valorile noastre","Ce ne recomandă")}
-  <div class="values">''' + "".join(f'<article class="reveal"><h3>{t}</h3><p>{d}</p></article>' for t,d in values) + f'''</div>
+<section class="section">{build_section_heading("Valorile noastre", "Ce ne recomandă")}
+  {build_company_values()}
 </section>
-<section class="section">{head("Parteneri","Clienții noștri")}<ul class="logos reveal">{logos}</ul></section>
-<section class="section">{head("În presă","Povestea noastră a fost spusă și de")}
-  <ul class="logos press reveal">''' + "".join(f'<li><a href="{u}" target="_blank" rel="noopener"><img src="{I}{i}" alt="{n}"></a></li>' for i,n,u in press) + '''</ul>
+<section class="section">{build_section_heading("Parteneri", "Clienții noștri")}{build_client_logos()}</section>
+<section class="section">{build_section_heading("În presă", "Povestea noastră a fost spusă și de")}
+  {build_press_logos()}
 </section>
-<section class="section"><details class="notice reveal"><summary>Anunț public de mediu – SC LG TRANS SRL</summary>
-<p>SC LG TRANS SRL anunță publicul interesat asupra depunerii solicitării de emitere a acordului de mediu pentru proiectul „Elaborarea documentației în vederea obținerii autorizație de construire pentru parc fotovoltaic al locului de consum și producere prosumator – Parc logistic + CEF PA = 2MWp+IS PI =2.09MW” propus a fi amplasat în comuna Moldovenești, localitatea Bădeni, FN, identificat prin CF nr. 55471, 55368, 57263, 57264 Moldovenești, județul Cluj. Informațiile privind proiectul propus pot fi consultate la sediul din Cluj-Napoca, str. Calea Dorobanților, nr. 99 și la SC LG TRANS SRL cu sediul în sat Bădeni, Com. Moldovenești, str. Canton, nr. I 51, jud. Cluj, în zilele de luni–joi între orele 09:00–14:00. Observațiile publicului se primesc zilnic la sediul DJM Cluj, din mun. Cluj-Napoca, str. Calea Dorobanților, nr. 99, jud. Cluj.</p></details></section>''')
+<section class="section"><details class="public-notice fade-in"><summary>Anunț public de mediu – SC LG TRANS SRL</summary>
+<p>SC LG TRANS SRL anunță publicul interesat asupra depunerii solicitării de emitere a acordului de mediu pentru proiectul „Elaborarea documentației în vederea obținerii autorizație de construire pentru parc fotovoltaic al locului de consum și producere prosumator – Parc logistic + CEF PA = 2MWp+IS PI =2.09MW” propus a fi amplasat în comuna Moldovenești, localitatea Bădeni, FN, identificat prin CF nr. 55471, 55368, 57263, 57264 Moldovenești, județul Cluj. Informațiile privind proiectul propus pot fi consultate la sediul din Cluj-Napoca, str. Calea Dorobanților, nr. 99 și la SC LG TRANS SRL cu sediul în sat Bădeni, Com. Moldovenești, str. Canton, nr. I 51, jud. Cluj, în zilele de luni–joi între orele 09:00–14:00. Observațiile publicului se primesc zilnic la sediul DJM Cluj, din mun. Cluj-Napoca, str. Calea Dorobanților, nr. 99, jud. Cluj.</p></details></section>'''
+    save_page("index.html", "LG Trans – Transport Silo din România", page_content)
 
-# ---------- Servicii
-care = "Atât pentru flota noastră, cât și pentru părți terțe, prin intermediul unei echipe formate din oameni competenți asigurăm o mentenanță corespunzătoare. O echipă de mecanici este pusă la dispoziție 24h pentru situațiile de urgență care pot apărea. De asemenea, realizăm servicii complexe de mecanică pentru părți terțe, conform certificatelor tehnice de care dispunem, acordate de Registrul Auto Român."
-rows = [("transport","g2.jpg","Transport Rutier Silo",["Transportul silo-vrac este nucleul afacerii noastre și activăm în acest domeniu de peste 20 de ani. Cu flota noastră modernă reușim să îndeplinim toate nevoile de transport ale clienților noștri respectabili din întreaga Europă.","Transportul silo-vrac este cel mai modern și eficient mod de a transporta produse uscate în cantități mari, într-un mod curat, rapid și lipsit de contaminări. Operarea unei remorci silo este un proces complex și este realizat doar de un personal calificat."]),
-        ("curatare","silo.jpg","Curățare silo",["Fiecare încărcătură este precedată de un proces de curățare care reprezintă o etapă fundamentală pentru o livrare calitativă."]),
-        ("service","service.jpg","Service pentru camioane și remorci",[care])]
-page("servicii.html","Servicii – LG Trans", phero("Servicii","Livrăm calitate în zonele noastre de lucru, <b>naționale</b> și <b>internaționale</b>. Vezi cu ce te putem ajuta mai jos.","g13.jpg") +
-  "".join(f'''<section class="section split{" flip" if n%2==0 else ""}" id="{i}">
-  <div class="frame reveal"><img src="{I}{img}" alt="{t}" loading="lazy"></div>
-  <div class="reveal"><p class="eyebrow">Serviciul 0{n}</p><h2>{t}</h2>{"".join(f"<p>{p}</p>" for p in ps)}<a class="btn" href="tel:{PHONE_T}">Contactează-ne acum</a></div></section>''' for n,(i,img,t,ps) in enumerate(rows,1)))
 
-# ---------- Despre
-team = [("Teodor Călugăr","Fondator și CEO","+40 744 688 238","teodor.calugar@lgtrans.ro","Engleză, Română"),
- ("Cosmin Jac","Dispecer Național Silo","+40 754 069 452",MAIL,"Română"),
- ("Similia Bandura","Resurse Umane","+40 264 313 343",MAIL,"Engleză, Română"),
- ("Andrea Cocis","Contabilitate și Salarizare","","",""),
- ("Nicu Bandura","Manager de vânzări","+40 757 104 373",MAIL,"Engleză, Maghiară"),
- ("Daniel Chetan","Manager de achiziții","+40 757 104 379","aprovizionare@lgtrans.ro","Engleză, Română"),
- ("Alexandru Nemeth","Dispecer Național Silo","+40 756 134 868",MAIL,"Maghiară, Română"),
- ("Ioana Jac","Secretariat","+40 264 313 343",MAIL,"Română"),
- ("Bria Vasile","Dispecer Internațional Silo & ISO","+40 786 806 888",MAIL,"Engleză, Maghiară"),
- ("Raluca Călugăr","CFO","+40 744 340 897","raluca.calugar@lgtrans.ro","Engleză, Română"),
- ("Claudiu Cociș","Facturare și Contabilitate","+40 264 313 343","contabilitate@lgtrans.ro","Engleză"),
- ("Ovidiu Popa","Dispecer Național & Bulgaria Silo","+40 786 315 725",MAIL,"Română, Engleză")]
-PHOTOS = {"Teodor Călugăr":"team-teodor.png","Cosmin Jac":"team-cosmin.png","Nicu Bandura":"team-nicu.png",
- "Daniel Chetan":"team-daniel.jpg","Bria Vasile":"team-bria.png","Raluca Călugăr":"team-raluca.png"}
-def member(n,r,p,m,l):
-    ini = "".join(w[0] for w in n.split()[:2])
-    info = (f'<a href="tel:{p.replace(" ","")}">{p}</a>' if p else "") + (f'<a href="mailto:{m}">{m}</a>' if m else "") + (f"<small>{l}</small>" if l else "")
-    pic = f'<img class="face" src="{I}{PHOTOS[n]}" alt="{n}" loading="lazy">' if n in PHOTOS else f'<span class="face" aria-hidden="true">{ini}</span>'
-    return f'<article class="member reveal">{pic}<h3>{n}</h3><p>{r}</p>{info}</article>'
-certs = [("cert1.png","ISO 14001:2015"),("cert2.png","ISO 9001"),("cert3.png","GMP+ B4")]
-page("despre.html","Despre noi – LG Trans", phero("Despre noi","Din 2002, de la un singur camion la una dintre cele mai mari flote silo din România.","g14.jpg") + f'''
-<section class="section split" id="cine-suntem">
-  <div class="reveal"><p class="eyebrow">Povestea noastră</p><h2>Cine Suntem</h2>
+# ============================================================
+# 4b. Services page (Servicii)
+# ============================================================
+
+def build_services_page():
+    truck_service_text = "Atât pentru flota noastră, cât și pentru părți terțe, prin intermediul unei echipe formate din oameni competenți asigurăm o mentenanță corespunzătoare. O echipă de mecanici este pusă la dispoziție 24h pentru situațiile de urgență care pot apărea. De asemenea, realizăm servicii complexe de mecanică pentru părți terțe, conform certificatelor tehnice de care dispunem, acordate de Registrul Auto Român."
+
+    # (section name, photo, title, list of paragraphs)
+    services = [
+        ("transport", "g2.jpg", "Transport Rutier Silo", [
+            "Transportul silo-vrac este nucleul afacerii noastre și activăm în acest domeniu de peste 20 de ani. Cu flota noastră modernă reușim să îndeplinim toate nevoile de transport ale clienților noștri respectabili din întreaga Europă.",
+            "Transportul silo-vrac este cel mai modern și eficient mod de a transporta produse uscate în cantități mari, într-un mod curat, rapid și lipsit de contaminări. Operarea unei remorci silo este un proces complex și este realizat doar de un personal calificat.",
+        ]),
+        ("curatare", "silo.jpg", "Curățare silo", [
+            "Fiecare încărcătură este precedată de un proces de curățare care reprezintă o etapă fundamentală pentru o livrare calitativă.",
+        ]),
+        ("service", "service.jpg", "Service pentru camioane și remorci", [
+            truck_service_text,
+        ]),
+    ]
+
+    page_content = build_page_banner(
+        "Servicii",
+        "Livrăm calitate în zonele noastre de lucru, <b>naționale</b> și <b>internaționale</b>. Vezi cu ce te putem ajuta mai jos.",
+        "g13.jpg",
+    )
+
+    for service_number, (section_name, photo_file, title, paragraphs) in enumerate(services, start=1):
+        # Every second service has the photo on the right instead of the left.
+        section_classes = "section two-columns"
+        if service_number % 2 == 0:
+            section_classes += " reversed"
+
+        paragraphs_html = ""
+        for paragraph in paragraphs:
+            paragraphs_html += f"<p>{paragraph}</p>"
+
+        page_content += f'''<section class="{section_classes}" id="{section_name}">
+  <div class="photo-frame fade-in"><img src="{IMAGE_FOLDER}{photo_file}" alt="{title}" loading="lazy"></div>
+  <div class="fade-in"><p class="section-label">Serviciul 0{service_number}</p><h2>{title}</h2>{paragraphs_html}<a class="button" href="tel:{MAIN_PHONE_LINK}">Contactează-ne acum</a></div></section>'''
+
+    save_page("servicii.html", "Servicii – LG Trans", page_content)
+
+
+# ============================================================
+# 4c. About page (Despre noi)
+# ============================================================
+
+# One entry for each person. Leave "" where there is no information.
+TEAM_MEMBERS = [
+    {"name": "Teodor Călugăr", "role": "Fondator și CEO", "phone": "+40 744 688 238",
+     "email": "teodor.calugar@lgtrans.ro", "languages": "Engleză, Română", "photo": "team-teodor.png"},
+    {"name": "Cosmin Jac", "role": "Dispecer Național Silo", "phone": "+40 754 069 452",
+     "email": OFFICE_EMAIL, "languages": "Română", "photo": "team-cosmin.png"},
+    {"name": "Similia Bandura", "role": "Resurse Umane", "phone": "+40 264 313 343",
+     "email": OFFICE_EMAIL, "languages": "Engleză, Română", "photo": ""},
+    {"name": "Andrea Cocis", "role": "Contabilitate și Salarizare", "phone": "",
+     "email": "", "languages": "", "photo": ""},
+    {"name": "Nicu Bandura", "role": "Manager de vânzări", "phone": "+40 757 104 373",
+     "email": OFFICE_EMAIL, "languages": "Engleză, Maghiară", "photo": "team-nicu.png"},
+    {"name": "Daniel Chetan", "role": "Manager de achiziții", "phone": "+40 757 104 379",
+     "email": "aprovizionare@lgtrans.ro", "languages": "Engleză, Română", "photo": "team-daniel.jpg"},
+    {"name": "Alexandru Nemeth", "role": "Dispecer Național Silo", "phone": "+40 756 134 868",
+     "email": OFFICE_EMAIL, "languages": "Maghiară, Română", "photo": ""},
+    {"name": "Ioana Jac", "role": "Secretariat", "phone": "+40 264 313 343",
+     "email": OFFICE_EMAIL, "languages": "Română", "photo": ""},
+    {"name": "Bria Vasile", "role": "Dispecer Internațional Silo & ISO", "phone": "+40 786 806 888",
+     "email": OFFICE_EMAIL, "languages": "Engleză, Maghiară", "photo": "team-bria.png"},
+    {"name": "Raluca Călugăr", "role": "CFO", "phone": "+40 744 340 897",
+     "email": "raluca.calugar@lgtrans.ro", "languages": "Engleză, Română", "photo": "team-raluca.png"},
+    {"name": "Claudiu Cociș", "role": "Facturare și Contabilitate", "phone": "+40 264 313 343",
+     "email": "contabilitate@lgtrans.ro", "languages": "Engleză", "photo": ""},
+    {"name": "Ovidiu Popa", "role": "Dispecer Național & Bulgaria Silo", "phone": "+40 786 315 725",
+     "email": OFFICE_EMAIL, "languages": "Română, Engleză", "photo": ""},
+]
+
+
+def build_team_member(person):
+    """One person's card."""
+    name = person["name"]
+
+    if person["photo"]:
+        photo_html = f'<img class="member-photo" src="{IMAGE_FOLDER}{person["photo"]}" alt="{name}" loading="lazy">'
+    else:
+        # No photo: show the initials instead.
+        initials = ""
+        for word in name.split()[:2]:
+            initials += word[0]
+        photo_html = f'<span class="member-photo" aria-hidden="true">{initials}</span>'
+
+    details_html = ""
+    if person["phone"]:
+        phone_link = person["phone"].replace(" ", "")
+        details_html += f'<a href="tel:{phone_link}">{person["phone"]}</a>'
+    if person["email"]:
+        details_html += f'<a href="mailto:{person["email"]}">{person["email"]}</a>'
+    if person["languages"]:
+        details_html += f'<small>{person["languages"]}</small>'
+
+    return f'<article class="team-member fade-in">{photo_html}<h3>{name}</h3><p>{person["role"]}</p>{details_html}</article>'
+
+
+def build_certificates():
+    # (image file, certificate name)
+    certificates = [
+        ("cert1.png", "ISO 14001:2015"),
+        ("cert2.png", "ISO 9001"),
+        ("cert3.png", "GMP+ B4"),
+    ]
+    certificates_html = ""
+    for image_file, certificate_name in certificates:
+        # "data-photo-viewer" makes the image open full screen when clicked.
+        certificates_html += f'<a class="fade-in" href="{IMAGE_FOLDER}{image_file}" data-photo-viewer><img src="{IMAGE_FOLDER}{image_file}" alt="Certificat {certificate_name}" loading="lazy"><span>{certificate_name}</span></a>'
+    return f'<div class="certificates">{certificates_html}</div>'
+
+
+def build_about_page():
+    team_html = ""
+    for person in TEAM_MEMBERS:
+        team_html += build_team_member(person)
+
+    banner_html = build_page_banner(
+        "Despre noi",
+        "Din 2002, de la un singur camion la una dintre cele mai mari flote silo din România.",
+        "g14.jpg",
+    )
+
+    page_content = banner_html + f'''
+<section class="section two-columns" id="cine-suntem">
+  <div class="fade-in"><p class="section-label">Povestea noastră</p><h2>Cine Suntem</h2>
   <p>LG Trans SRL este una dintre cele mai mari companii de transport silo din România. Aceasta a fost fondată în anul 2002 de către Teodor Călugăr, proprietarul firmei, dispunând la început doar de un camion, dar printr-o investiție constantă, actuala flotă a reușit să fie formată din 106 ansambluri complet echipate pentru transportul de silo.</p>
   <p>O echipă formată din personal competent de șoferi și dispeceri reușesc, anual, să transporte peste 700.000 tone de mărfuri.</p>
   <p>De-a lungul anilor am acumulat suficientă experiență pentru a asigura un nivel calitativ de servicii pe piața europeană.</p></div>
-  <div class="frame reveal"><img src="{I}g16.jpg" alt="Flota și echipa LG Trans" loading="lazy"></div>
-</section>{STATS}
-<section class="section" id="echipa">{head("Oamenii","Echipa noastră")}<div class="team">{"".join(member(*t) for t in team)}</div></section>
-<section class="section" id="certificate">{head("Calitate","Certificate")}
-  <p class="lead reveal">De-a lungul timpului, LG Trans a obținut mai multe certificate. Suntem mândri să vă spunem că am implementat și menținem un sistem de management al calității și că suntem certificați în domeniul transportului silo. Toate acestea oferă un grad mai mare de credibilitate și vă asigură că echipa LG Trans este una profesionistă!</p>
-  <div class="certs">''' + "".join(f'<a class="reveal" href="{I}{f}" data-lightbox><img src="{I}{f}" alt="Certificat {n}" loading="lazy"><span>{n}</span></a>' for f,n in certs) + '</div></section>')
+  <div class="photo-frame fade-in"><img src="{IMAGE_FOLDER}g16.jpg" alt="Flota și echipa LG Trans" loading="lazy"></div>
+</section>{build_key_figures()}
+<section class="section" id="echipa">{build_section_heading("Oamenii", "Echipa noastră")}<div class="team-grid">{team_html}</div></section>
+<section class="section" id="certificate">{build_section_heading("Calitate", "Certificate")}
+  <p class="intro-text fade-in">De-a lungul timpului, LG Trans a obținut mai multe certificate. Suntem mândri să vă spunem că am implementat și menținem un sistem de management al calității și că suntem certificați în domeniul transportului silo. Toate acestea oferă un grad mai mare de credibilitate și vă asigură că echipa LG Trans este una profesionistă!</p>
+  {build_certificates()}</section>'''
+    save_page("despre.html", "Despre noi – LG Trans", page_content)
 
-# ---------- Galerie
-page("galerie.html","Galerie – LG Trans", phero("Galerie","Flota noastră, pe drumurile din România și Europa.","g7.png") +
-  '<section class="section"><div class="gallery">' + "".join(
-  f'<a class="reveal" href="{I}g{i}.{e}" data-lightbox><img src="{I}g{i}.{e}" alt="Flota LG Trans, fotografia {i}" loading="lazy"></a>'
-  for i,e in enumerate("png jpg jpeg jpg jpg jpg png png jpeg jpg jpg jpg jpg jpg jpg jpg jpg jpg".split(),1)) + "</div></section>")
 
-# ---------- Contact
-tiles = [("Email",MAIL,f"mailto:{MAIL}"),("Telefon",PHONE,f"tel:{PHONE_T}"),("Telefon",PHONE2,f"tel:{PHONE2_T}"),("Sediu","Str. Clujului nr. 97, Turda",MAP)]
-page("contact.html","Contact – LG Trans", phero("Contact","Scrie-ne sau sună-ne. Îți răspundem cu drag.","g9.jpeg") +
-  '<section class="section"><div class="tiles">' + "".join(f'<a class="reveal" href="{u}"><small>{k}</small><strong>{v}</strong></a>' for k,v,u in tiles) + f'''</div>
-  <div class="map reveal"><iframe title="Harta sediului LG Trans" loading="lazy" src="https://www.google.com/maps?q=46.5884956,23.7540144&z=16&output=embed"></iframe></div>
-  <p class="center"><a class="btn btn-ghost" href="{MAP}" target="_blank" rel="noopener">Deschide în Google Maps</a></p></section>''')
+# ============================================================
+# 4d. Gallery page (Galerie)
+# ============================================================
+
+# To add a photo, put it in assets/img/ and add its file name here.
+GALLERY_PHOTOS = [
+    "g1.png", "g2.jpg", "g3.jpeg", "g4.jpg", "g5.jpg", "g6.jpg",
+    "g7.png", "g8.png", "g9.jpeg", "g10.jpg", "g11.jpg", "g12.jpg",
+    "g13.jpg", "g14.jpg", "g15.jpg", "g16.jpg", "g17.jpg", "g18.jpg",
+]
+
+
+def build_gallery_page():
+    photos_html = ""
+    for photo_number, photo_file in enumerate(GALLERY_PHOTOS, start=1):
+        photos_html += f'<a class="fade-in" href="{IMAGE_FOLDER}{photo_file}" data-photo-viewer><img src="{IMAGE_FOLDER}{photo_file}" alt="Flota LG Trans, fotografia {photo_number}" loading="lazy"></a>'
+
+    banner_html = build_page_banner("Galerie", "Flota noastră, pe drumurile din România și Europa.", "g7.png")
+    page_content = banner_html + f'<section class="section"><div class="gallery">{photos_html}</div></section>'
+    save_page("galerie.html", "Galerie – LG Trans", page_content)
+
+
+# ============================================================
+# 4e. Contact page
+# ============================================================
+
+def build_contact_page():
+    # (label, text shown, link)
+    contact_details = [
+        ("Email", OFFICE_EMAIL, f"mailto:{OFFICE_EMAIL}"),
+        ("Telefon", MAIN_PHONE, f"tel:{MAIN_PHONE_LINK}"),
+        ("Telefon", SECOND_PHONE, f"tel:{SECOND_PHONE_LINK}"),
+        ("Sediu", "Str. Clujului nr. 97, Turda", GOOGLE_MAPS_LINK),
+    ]
+    boxes_html = ""
+    for label, shown_text, link in contact_details:
+        boxes_html += f'<a class="fade-in" href="{link}"><small>{label}</small><strong>{shown_text}</strong></a>'
+
+    banner_html = build_page_banner("Contact", "Scrie-ne sau sună-ne. Îți răspundem cu drag.", "g9.jpeg")
+    page_content = banner_html + f'''<section class="section"><div class="contact-boxes">{boxes_html}</div>
+  <div class="map fade-in"><iframe title="Harta sediului LG Trans" loading="lazy" src="https://www.google.com/maps?q=46.5884956,23.7540144&z=16&output=embed"></iframe></div>
+  <p class="centered"><a class="button button-outline" href="{GOOGLE_MAPS_LINK}" target="_blank" rel="noopener">Deschide în Google Maps</a></p></section>'''
+    save_page("contact.html", "Contact – LG Trans", page_content)
+
+
+# Create all the pages
+build_home_page()
+build_services_page()
+build_about_page()
+build_gallery_page()
+build_contact_page()

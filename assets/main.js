@@ -1,48 +1,216 @@
-const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
-const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Everything on the site that moves or reacts to the visitor.
+//   1. Phone menu
+//   2. Red progress line under the header
+//   3. Slideshow on the home page
+//   4. Sections fading in, and numbers counting up
+//   5. Full-screen photo viewer
 
-// mobile menu + scroll progress
-const burger = $('.burger'), nav = $('.nav');
-const menu = open => { nav.classList.toggle('open', open); burger.setAttribute('aria-expanded', open); };
-burger.onclick = () => menu(!nav.classList.contains('open'));
-nav.onclick = e => { if (e.target.closest('a')) menu(false); };
-addEventListener('scroll', () => {
-  const max = document.documentElement.scrollHeight - innerHeight;
-  $('.header').style.setProperty('--progress', (max ? scrollY / max * 100 : 0) + '%');
-}, { passive: true });
+const SECONDS_PER_SLIDE = 6;
+const COUNTING_DURATION_MILLISECONDS = 1400;
 
-// hero slider
-const slides = $$('.slide'), dots = $$('.dots button');
-if (slides.length) {
-  let cur = 0, timer;
-  const show = i => { cur = i; slides.forEach((s, n) => s.classList.toggle('on', n === i)); dots.forEach((d, n) => d.classList.toggle('on', n === i)); };
-  const play = () => { clearInterval(timer); if (!calm) timer = setInterval(() => show((cur + 1) % slides.length), 6000); };
-  dots.forEach((d, i) => d.onclick = () => { show(i); play(); });
-  play();
+// Some visitors turn on "reduce motion" on their device. We respect that.
+const visitorPrefersLessMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+
+// ------------------------------------------------------------
+// 1. Phone menu
+// ------------------------------------------------------------
+const menuButton = document.querySelector('.menu-button');
+const mainMenu = document.querySelector('.main-menu');
+
+function setMenuOpen(shouldBeOpen) {
+  mainMenu.classList.toggle('is-open', shouldBeOpen);
+  menuButton.setAttribute('aria-expanded', shouldBeOpen);
 }
 
-// reveal on scroll + counters
-const count = el => {
-  const end = +el.dataset.count, t0 = performance.now();
-  const step = t => { const p = Math.min((t - t0) / 1400, 1); el.textContent = Math.round(end * (1 - (1 - p) ** 3)).toLocaleString('ro-RO'); if (p < 1) requestAnimationFrame(step); };
-  requestAnimationFrame(step);
-};
-$$('[data-count]').forEach(el => el.textContent = (+el.dataset.count).toLocaleString('ro-RO'));
-const io = new IntersectionObserver(entries => entries.forEach(e => {
-  if (!e.isIntersecting) return;
-  e.target.classList.add('in'); io.unobserve(e.target);
-  if (!calm) $$('[data-count]', e.target).forEach(count);
-}), { threshold: 0.08 });
-$$('.reveal').forEach(el => io.observe(el));
+menuButton.addEventListener('click', () => {
+  const isOpenNow = mainMenu.classList.contains('is-open');
+  setMenuOpen(!isOpenNow);
+});
 
-// lightbox
-const links = $$('[data-lightbox]'), box = $('.lightbox');
-if (links.length) {
-  let i = 0, opener;
-  const show = n => { i = (n + links.length) % links.length; $('img', box).src = links[i].href; $('img', box).alt = $('img', links[i]).alt; $('.lb-count').textContent = `${i + 1} / ${links.length}`; };
-  const close = () => { box.hidden = true; document.body.style.overflow = ''; opener.focus(); };
-  links.forEach((a, n) => a.onclick = e => { e.preventDefault(); opener = a; show(n); box.hidden = false; document.body.style.overflow = 'hidden'; $('.lb-close').focus(); });
-  $('.lb-close').onclick = close; $('.lb-prev').onclick = () => show(i - 1); $('.lb-next').onclick = () => show(i + 1);
-  box.onclick = e => { if (e.target === box) close(); };
-  addEventListener('keydown', e => { if (box.hidden) return; if (e.key === 'Escape') close(); if (e.key === 'ArrowLeft') show(i - 1); if (e.key === 'ArrowRight') show(i + 1); });
+// Close the menu after a link in it is tapped.
+mainMenu.addEventListener('click', (event) => {
+  if (event.target.closest('a')) {
+    setMenuOpen(false);
+  }
+});
+
+
+// ------------------------------------------------------------
+// 2. Progress line
+// ------------------------------------------------------------
+const siteHeader = document.querySelector('.site-header');
+
+function updateProgressLine() {
+  const scrollableHeight = document.documentElement.scrollHeight - window.innerHeight;
+  let percentScrolled = 0;
+  if (scrollableHeight > 0) {
+    percentScrolled = (window.scrollY / scrollableHeight) * 100;
+  }
+  siteHeader.style.setProperty('--scroll-progress', percentScrolled + '%');
+}
+
+window.addEventListener('scroll', updateProgressLine, { passive: true });
+
+
+// ------------------------------------------------------------
+// 3. Slideshow
+// ------------------------------------------------------------
+const slides = document.querySelectorAll('.slide');
+const slideDots = document.querySelectorAll('.slide-dots button');
+let currentSlideNumber = 0;
+let slideshowTimer;
+
+function showSlide(slideNumber) {
+  currentSlideNumber = slideNumber;
+  slides.forEach((slide, position) => {
+    slide.classList.toggle('is-current', position === slideNumber);
+  });
+  slideDots.forEach((dot, position) => {
+    dot.classList.toggle('is-current', position === slideNumber);
+  });
+}
+
+function showNextSlide() {
+  // After the last slide, go back to the first one.
+  const nextSlideNumber = (currentSlideNumber + 1) % slides.length;
+  showSlide(nextSlideNumber);
+}
+
+function startSlideshow() {
+  clearInterval(slideshowTimer);
+  if (!visitorPrefersLessMotion) {
+    slideshowTimer = setInterval(showNextSlide, SECONDS_PER_SLIDE * 1000);
+  }
+}
+
+// Only the home page has slides.
+if (slides.length > 0) {
+  slideDots.forEach((dot, position) => {
+    dot.addEventListener('click', () => {
+      showSlide(position);
+      startSlideshow(); // restart the timer, so the chosen photo stays a while
+    });
+  });
+  startSlideshow();
+}
+
+
+// ------------------------------------------------------------
+// 4. Fade-in and counting numbers
+// ------------------------------------------------------------
+
+// Writes numbers the Romanian way, for example 700.000
+function formatNumber(number) {
+  return number.toLocaleString('ro-RO');
+}
+
+function countUp(numberElement) {
+  const finalNumber = Number(numberElement.dataset.count);
+  const startTime = performance.now();
+
+  function drawNextFrame(currentTime) {
+    // progress goes from 0 (start) to 1 (finished)
+    const progress = Math.min((currentTime - startTime) / COUNTING_DURATION_MILLISECONDS, 1);
+    const slowingDownProgress = 1 - (1 - progress) ** 3;
+    numberElement.textContent = formatNumber(Math.round(finalNumber * slowingDownProgress));
+    if (progress < 1) {
+      requestAnimationFrame(drawNextFrame);
+    }
+  }
+
+  requestAnimationFrame(drawNextFrame);
+}
+
+document.querySelectorAll('[data-count]').forEach((numberElement) => {
+  numberElement.textContent = formatNumber(Number(numberElement.dataset.count));
+});
+
+// Tells us when a section scrolls into view.
+const visibilityWatcher = new IntersectionObserver((entries) => {
+  entries.forEach((entry) => {
+    if (!entry.isIntersecting) {
+      return;
+    }
+    const section = entry.target;
+    section.classList.add('is-visible');
+    visibilityWatcher.unobserve(section); // each section only fades in once
+
+    if (!visitorPrefersLessMotion) {
+      section.querySelectorAll('[data-count]').forEach(countUp);
+    }
+  });
+}, { threshold: 0.08 }); // 0.08 = start when 8% of the section is visible
+
+document.querySelectorAll('.fade-in').forEach((section) => {
+  visibilityWatcher.observe(section);
+});
+
+
+// ------------------------------------------------------------
+// 5. Photo viewer
+// ------------------------------------------------------------
+const photoLinks = document.querySelectorAll('[data-photo-viewer]');
+const photoViewer = document.querySelector('.photo-viewer');
+const viewerImage = photoViewer.querySelector('img');
+const viewerCounter = photoViewer.querySelector('.photo-viewer-counter');
+const closeButton = photoViewer.querySelector('.photo-viewer-close');
+const previousButton = photoViewer.querySelector('.photo-viewer-previous');
+const nextButton = photoViewer.querySelector('.photo-viewer-next');
+
+let currentPhotoNumber = 0;
+let linkThatOpenedViewer;
+
+function showPhoto(photoNumber) {
+  // Going past either end wraps around to the other one.
+  currentPhotoNumber = (photoNumber + photoLinks.length) % photoLinks.length;
+
+  const photoLink = photoLinks[currentPhotoNumber];
+  viewerImage.src = photoLink.href;
+  viewerImage.alt = photoLink.querySelector('img').alt;
+  viewerCounter.textContent = `${currentPhotoNumber + 1} / ${photoLinks.length}`;
+}
+
+function openViewer(photoNumber) {
+  linkThatOpenedViewer = photoLinks[photoNumber];
+  showPhoto(photoNumber);
+  photoViewer.hidden = false;
+  document.body.style.overflow = 'hidden'; // stop the page scrolling behind
+  closeButton.focus();
+}
+
+function closeViewer() {
+  photoViewer.hidden = true;
+  document.body.style.overflow = '';
+  linkThatOpenedViewer.focus();
+}
+
+// Only the gallery and about pages have photos to open.
+if (photoLinks.length > 0) {
+  photoLinks.forEach((photoLink, position) => {
+    photoLink.addEventListener('click', (event) => {
+      event.preventDefault(); // don't leave the page
+      openViewer(position);
+    });
+  });
+
+  closeButton.addEventListener('click', closeViewer);
+  previousButton.addEventListener('click', () => showPhoto(currentPhotoNumber - 1));
+  nextButton.addEventListener('click', () => showPhoto(currentPhotoNumber + 1));
+
+  // Clicking the dark background closes the viewer.
+  photoViewer.addEventListener('click', (event) => {
+    if (event.target === photoViewer) {
+      closeViewer();
+    }
+  });
+
+  window.addEventListener('keydown', (event) => {
+    if (photoViewer.hidden) {
+      return;
+    }
+    if (event.key === 'Escape') closeViewer();
+    if (event.key === 'ArrowLeft') showPhoto(currentPhotoNumber - 1);
+    if (event.key === 'ArrowRight') showPhoto(currentPhotoNumber + 1);
+  });
 }
