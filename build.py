@@ -110,7 +110,7 @@ press = [("press24.png","Tranzit / Trafic Media","https://traficmedia.ro/o-oport
          ("press27.png","Turda News","https://turdanews.net/care-sunt-cei-mai-mari-angajatori-din-turda-si-campia-turzii-afla-acum-topul-local/")]
 
 page("index.html","LG Trans – Transport Silo din România", hero + STATS + f'''
-<section class="section">{head("Ce facem","Serviciile noastre")}{services}</section>
+<section class="section" id="ce-facem">{head("Ce facem","Serviciile noastre")}{services}</section>
 <section class="section split">
   <div class="collage reveal"><img src="{I}g11.jpg" alt="Camion LG Trans acoperit de zăpadă" loading="lazy"><img src="{I}g14.jpg" alt="Flota LG Trans" loading="lazy"></div>
   <div class="reveal"><p class="eyebrow">Despre LG Trans</p><h2>Experți cu renume<span class="red-dot" aria-hidden="true"></span></h2>
