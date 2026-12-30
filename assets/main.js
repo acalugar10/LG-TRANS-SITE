@@ -43,11 +43,11 @@ const siteHeader = document.querySelector('.site-header');
 
 function updateProgressLine() {
   const scrollableHeight = document.documentElement.scrollHeight - window.innerHeight;
-  let percentScrolled = 0;
+  let pScrolled = 0;
   if (scrollableHeight > 0) {
-    percentScrolled = (window.scrollY / scrollableHeight) * 100;
+    pScrolled = (window.scrollY / scrollableHeight) * 100;
   }
-  siteHeader.style.setProperty('--scroll-progress', percentScrolled + '%');
+  siteHeader.style.setProperty('--scroll-progress', pScrolled + '%');
 }
 
 window.addEventListener('scroll', updateProgressLine, { passive: true });
