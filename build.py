@@ -1,11 +1,11 @@
-# This file creates the 5 pages of the website.
+# This file creates the 6 pages of the website.
 # Edit the text here, then run:  python3 build.py
 #
 # How it is organised:
 #   1. Company details     (phone numbers, email, address links)
 #   2. Menu
 #   3. Building blocks     (pieces of HTML used on more than one page)
-#   4. The pages           (home, services, about, gallery, contact)
+#   4. The pages           (home, services, about, gallery, contact, join the team)
 
 
 # ============================================================
@@ -18,6 +18,7 @@ SECOND_PHONE = "+40 786 315 663"
 SECOND_PHONE_LINK = "+40786315663"
 OFFICE_EMAIL = "office@lgtrans.ro"
 GOOGLE_MAPS_LINK = "https://www.google.com/maps/place/LG+Trans/@46.5880188,23.7541062,16.52z/data=!4m5!3m4!1s0x474968d9fb2b2a09:0xefb7c021ce2208b!8m2!3d46.5884956!4d23.7540144"
+HEAD_OFFICE_ADDRESS = "407430 Moldovenesti"
 IMAGE_FOLDER = "assets/img/"
 
 
@@ -30,7 +31,7 @@ MENU_ITEMS = [
     ("index.html", "Acasă"),
     ("servicii.html", "Servicii"),
     ("despre.html", "Despre noi"),
-    ("https://careers.lgtrans.ro/", "Alătură-te echipei!"),
+    ("AlaturateEchipei.html", "Alătură-te echipei!"),
     ("galerie.html", "Galerie"),
     ("contact.html", "Contact"),
 ]
@@ -105,11 +106,11 @@ def save_page(file_name, page_title, page_content):
       <p>Email: <a href="mailto:{OFFICE_EMAIL}">{OFFICE_EMAIL}</a></p>
       <p>Telefon: <a href="tel:{MAIN_PHONE_LINK}">{MAIN_PHONE}</a></p>
       <p>Telefon: <a href="tel:{SECOND_PHONE_LINK}">{SECOND_PHONE}</a></p>
-      <p>Sediu: <a href="{GOOGLE_MAPS_LINK}" target="_blank" rel="noopener">Str. Clujului nr. 97, RO-401180, Turda, România</a></p>
+      <p>Sediu: <a href="{GOOGLE_MAPS_LINK}" target="_blank" rel="noopener">{HEAD_OFFICE_ADDRESS}</a></p>
       <p><a href="https://www.facebook.com/LG-Trans-171861509527927" target="_blank" rel="noopener">Facebook ↗</a></p>
     </div>
     <div><h3>Date Companie</h3>
-      <p>LG TRANS SRL</p><p>CUI: 14871250</p><p>CIF: J12/1704/2002</p><p>Sediu Social: Turda, Str. Clujului, Nr. 97</p>
+      <p>LG TRANS SRL</p><p>CUI: 14871250</p><p>CIF: J12/1704/2002</p><p>Sediu Social: {HEAD_OFFICE_ADDRESS}</p>
     </div>
   </div>
   <p class="copyright">© LG Trans SRL</p>
@@ -237,7 +238,7 @@ def build_press_logos():
 
 def build_home_page():
     page_content = build_slideshow() + build_key_figures() + f'''
-<section class="section" id="ce-facem">{build_section_heading("Ce facem", "Serviciile noastre")}{build_service_cards()}</section>
+<section class="section" id="ce-facem">{build_section_heading("Cu ce ne ocupăm", "Serviciile noastre")}{build_service_cards()}</section>
 <section class="section two-columns">
   <div class="photo-collage fade-in"><img src="{IMAGE_FOLDER}g11.jpg" alt="Camion LG Trans acoperit de zăpadă" loading="lazy"><img src="{IMAGE_FOLDER}g14.jpg" alt="Flota LG Trans" loading="lazy"></div>
   <div class="fade-in"><p class="section-label">Despre LG Trans</p><h2>Experți cu renume<span class="red-dot" aria-hidden="true"></span></h2>
@@ -430,7 +431,7 @@ def build_contact_page():
         ("Email", OFFICE_EMAIL, f"mailto:{OFFICE_EMAIL}"),
         ("Telefon", MAIN_PHONE, f"tel:{MAIN_PHONE_LINK}"),
         ("Telefon", SECOND_PHONE, f"tel:{SECOND_PHONE_LINK}"),
-        ("Sediu", "Str. Clujului nr. 97, Turda", GOOGLE_MAPS_LINK),
+        ("Sediu", HEAD_OFFICE_ADDRESS, GOOGLE_MAPS_LINK),
     ]
     boxes_html = ""
     for label, shown_text, link in contact_details:
@@ -443,9 +444,35 @@ def build_contact_page():
     save_page("contact.html", "Contact – LG Trans", page_content)
 
 
+# ============================================================
+# 4f. Join the team page (Alătură-te echipei)
+# ============================================================
+
+def build_careers_page():
+    # (label, text shown, link)
+    ways_to_apply = [
+        ("E-mail", OFFICE_EMAIL, f"mailto:{OFFICE_EMAIL}"),
+        ("Telefon", MAIN_PHONE, f"tel:{MAIN_PHONE_LINK}"),
+        ("Telefon", SECOND_PHONE, f"tel:{SECOND_PHONE_LINK}"),
+        ("Unde ne găsiți", HEAD_OFFICE_ADDRESS, GOOGLE_MAPS_LINK),
+    ]
+    boxes_html = ""
+    for label, shown_text, link in ways_to_apply:
+        boxes_html += f'<a class="fade-in" href="{link}"><small>{label}</small><strong>{shown_text}</strong></a>'
+
+    banner_html = build_page_banner(
+        "Alătură-te echipei!",
+        "Avem peste 300 de angajați și vrem să creștem cu fericire echipa.",
+        "g9.jpeg",
+    )
+    page_content = banner_html + f'<section class="section"><div class="contact-boxes">{boxes_html}</div></section>'
+    save_page("AlaturateEchipei.html", "Alătură-te echipei – LG Trans", page_content)
+
+
 # Create all the pages
 build_home_page()
 build_services_page()
 build_about_page()
 build_gallery_page()
 build_contact_page()
+build_careers_page()
