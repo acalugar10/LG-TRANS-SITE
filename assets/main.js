@@ -7,7 +7,6 @@
 
 const SECONDS_PER_SLIDE = 6;
 const COUNTING_DURATION_MILLISECONDS = 1400;
-const TEXT_LEAVE_MILLISECONDS = 600;
 const SWIPE_DISTANCE_PIXELS = 50;
 
 // Some visitors turn on "reduce motion" on their device. We respect that.
@@ -61,7 +60,6 @@ window.addEventListener('scroll', updateProgressLine, { passive: true });
 const hero = document.querySelector('.hero');
 const slides = document.querySelectorAll('.slide');
 const slideDots = document.querySelectorAll('.slide-dots button');
-const heroText = document.querySelector('.hero-content');
 let currentSlideNumber = 0;
 let slideshowTimer;
 
@@ -82,11 +80,6 @@ function showSlide(slideNumber, isGoingBack) {
   slideDots.forEach((dot, position) => {
     dot.classList.toggle('is-current', position === currentSlideNumber);
   });
-
-  heroText.classList.add('is-leaving');
-  setTimeout(() => {
-    heroText.classList.remove('is-leaving');
-  }, TEXT_LEAVE_MILLISECONDS);
 }
 
 function showNextSlide() {

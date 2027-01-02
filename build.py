@@ -28,6 +28,9 @@ SECOND_ADDRESS_MAPS_LINK = "https://www.google.com/maps/search/?api=1&query=Str.
 
 IMAGE_FOLDER = "assets/img/"
 
+# The RO/EN switch stays hidden until the English pages exist.
+ENGLISH_PAGES_READY = False
+
 
 # ============================================================
 # 2. Menu
@@ -97,6 +100,10 @@ def save_page(file_name, page_title, page_content):
     """Wraps the content with the header and footer, then writes the file."""
     menu_html = build_menu(file_name)
 
+    language_switch_html = ""
+    if ENGLISH_PAGES_READY:
+        language_switch_html = '<span class="language-switch"><b>RO</b><a href="http://en.lgtrans.ro">EN</a></span>'
+
     second_address_html = ""
     if SECOND_ADDRESS:
         second_address_html = f'<p>Adresă: <a href="{SECOND_ADDRESS_MAPS_LINK}" target="_blank" rel="noopener">{SECOND_ADDRESS}</a></p>'
@@ -110,24 +117,26 @@ def save_page(file_name, page_title, page_content):
 <meta name="robots" content="noindex, nofollow">
 <meta name="description" content="LG Trans – companie de transport silo din România, fondată în 2002. Transport rutier silo, curățare silo, service camioane și remorci.">
 <link rel="icon" href="{IMAGE_FOLDER}logo.png">
-<link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,700;1,700&family=Merienda:wght@500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css">
 <script>document.documentElement.classList.add('has-javascript')</script>
 </head>
 <body>
 <header class="site-header">
+  <div class="top-bar"><a href="tel:{MAIN_PHONE_LINK}">{MAIN_PHONE}</a><a href="mailto:{OFFICE_EMAIL}">{OFFICE_EMAIL}</a></div>
+  <div class="header-row">
   <a class="logo" href="index.html"><img src="{IMAGE_FOLDER}logo.png" alt="LG Trans Silo Transport"></a>
+  <a class="call-button" href="tel:{MAIN_PHONE_LINK}">Sună</a>
   <button class="menu-button" aria-label="Meniu" aria-expanded="false"><span></span><span></span><span></span></button>
-  <nav class="main-menu">{menu_html}
-    <span class="language-switch"><b>RO</b><a href="http://en.lgtrans.ro">EN</a></span>
-  </nav>
+  <nav class="main-menu">{menu_html}{language_switch_html}</nav>
+  </div>
 </header>
 <main>
 {page_content}
 </main>
 <section class="contact-banner fade-in">
   <div><p class="section-label">Contact direct</p><h2>Vrei să afli mai multe?</h2></div>
-  <a class="button button-white" href="tel:{MAIN_PHONE_LINK}">Sună acum</a>
+  <a class="button" href="tel:{MAIN_PHONE_LINK}">Sună acum</a>
 </section>
 <footer class="site-footer">
   <div class="footer-columns">
@@ -163,7 +172,7 @@ def build_page_banner(title, subtitle, photo_file):
 
 
 def build_section_heading(small_label, title):
-    """A small red label with a big title under it."""
+    """A small red label with a bigger title under it."""
     return f'<div class="section-heading fade-in"><p class="section-label">{small_label}</p><h2>{title}</h2></div>'
 
 
@@ -188,15 +197,16 @@ def build_key_figures():
 
 def build_slideshow():
     """The big changing photo at the top of the home page."""
-    slide_photos = ["g5.jpg", "g7.jpg", "g12.jpg", "g16.jpg"]
+    # (photo, which part stays visible when the photo is cut to fit: 0% = left, 100% = right)
+    slide_photos = [("g5.jpg", "45%"), ("g7.jpg", "88%"), ("g12.jpg", "50%"), ("g16.jpg", "35%")]
 
     slides_html = ""
     dots_html = ""
-    for position, photo_file in enumerate(slide_photos):
+    for position, (photo_file, visible_part) in enumerate(slide_photos):
         is_first = position == 0
         slide_classes = "slide is-current" if is_first else "slide"
         dot_classes = " class=is-current" if is_first else ""
-        slides_html += f'<div class="{slide_classes}" style="background-image:url({IMAGE_FOLDER}{photo_file})"></div>'
+        slides_html += f'<div class="{slide_classes}" style="background-image:url({IMAGE_FOLDER}{photo_file});background-position:{visible_part} 60%"></div>'
         dots_html += f'<button aria-label="Imaginea {position + 1}"{dot_classes}></button>'
 
     return f'''<section class="hero"><div class="slides">{slides_html}</div>
@@ -224,9 +234,9 @@ def build_service_cards():
          "service"),
     ]
     cards_html = ""
-    for card_number, (photo_file, title, description, section_name) in enumerate(services, start=1):
+    for photo_file, title, description, section_name in services:
         cards_html += f'''<article class="service-card fade-in"><div class="card-photo"><img src="{IMAGE_FOLDER}{photo_file}" alt="{title}" loading="lazy"></div>
-  <span class="card-number">0{card_number}</span><h3><a href="servicii.html#{section_name}">{title}</a></h3><p>{description}</p><a class="card-link" href="tel:{MAIN_PHONE_LINK}">Contactează-ne acum →</a></article>'''
+  <h3><a href="servicii.html#{section_name}">{title}</a></h3><p>{description}</p><a class="card-link" href="tel:{MAIN_PHONE_LINK}">Contactează-ne acum →</a></article>'''
     return f'<div class="service-cards">{cards_html}</div>'
 
 
