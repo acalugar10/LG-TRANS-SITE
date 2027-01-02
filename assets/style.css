@@ -1184,6 +1184,11 @@ span.member-photo {
     padding: 12px 0;
     border: 0;
   }
+  /* Wide enough to tap with a finger. */
+  .language-switch a,
+  .language-switch b {
+    min-width: 44px;
+  }
   .logo-grid {
     grid-template-columns: repeat(3,1fr);
   }

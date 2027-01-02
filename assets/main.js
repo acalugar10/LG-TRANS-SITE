@@ -153,9 +153,10 @@ if (slides.length > 0) {
 // 4. Fade-in and counting numbers
 // ------------------------------------------------------------
 
-// Writes numbers the Romanian way, for example 700.000
+// Writes numbers the way the page's language does: 700.000 in Romanian, 700,000 in English
 function formatNumber(number) {
-  return number.toLocaleString('ro-RO');
+  const isEnglishPage = document.documentElement.lang === 'en';
+  return number.toLocaleString(isEnglishPage ? 'en-GB' : 'ro-RO');
 }
 
 function countUp(numberElement) {
