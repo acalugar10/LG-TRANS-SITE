@@ -974,6 +974,32 @@ span.member-photo {
 }
 
 /* ============================================================
+   Open jobs (join the team page)
+   ============================================================ */
+.jobs {
+  display: grid;
+  gap: 16px;
+  max-width: 920px;
+}
+.job {
+  padding: 24px;
+  background: #fff;
+  border: 1px solid var(--border-color);
+  border-left: 4px solid var(--red);
+  border-radius: var(--corner);
+}
+.job dl {
+  margin: 12px 0 16px;
+}
+.job dl div {
+  margin-bottom: 8px;
+}
+.job dt {
+  color: var(--text-muted);
+  font-size: 1rem;
+}
+
+/* ============================================================
    Contact page
    ============================================================ */
 .contact-boxes {

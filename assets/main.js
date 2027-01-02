@@ -292,9 +292,12 @@ function isFieldCorrect(field) {
   if (field.dataset.check === 'number') {
     return /^\d+([.,]\d+)*$/.test(value) && /[1-9]/.test(value);
   }
+  const isPhone = /^[\d\s+().\/-]+$/.test(value) && value.replace(/\D/g, '').length >= 7;
+  if (field.dataset.check === 'phone') {
+    return isPhone;
+  }
   if (field.dataset.check === 'phone-or-email') {
     const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
-    const isPhone = /^[\d\s+().\/-]+$/.test(value) && value.replace(/\D/g, '').length >= 7;
     return isEmail || isPhone;
   }
   if (field.dataset.check === 'from-today') {

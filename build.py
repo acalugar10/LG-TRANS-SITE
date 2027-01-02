@@ -31,6 +31,10 @@ QUOTE_EMAIL = "office@lgtrans.ro"
 # For example "+40 700 000 000". While it is empty, every WhatsApp button is hidden.
 WHATSAPP_NUMBER = ""
 
+# Join the team page: where the applications go, and the phone of the HR office.
+APPLICATION_EMAIL = "office@lgtrans.ro"
+HR_PHONE = "+40 264 313 343"
+
 # Facts we still need. While a setting is empty, that part of the site stays hidden.
 # How many electric trucks the company owns, for example "2" (home page).
 ELECTRIC_TRUCKS_OWNED = ""
@@ -39,6 +43,10 @@ GOODS_TRANSPORTED = []
 # "Flota noastră" on the services page, for example ["60 m³"] and ["Mercedes-Benz"].
 SILO_SIZES = []
 TRUCK_BRANDS = []
+# Open jobs on the join the team page. Any detail left as "" is not shown. One job looks like this:
+#   {"title": "...", "requirements": "...", "schedule": "...", "pay": "..."},
+OPEN_JOBS = [
+]
 
 IMAGE_FOLDER = "assets/img/"
 QUOTE_FORM_LINK = "contact.html#cere-oferta"
@@ -116,7 +124,7 @@ def build_form_field(name, label, label_in_message, error_text="", field_type="t
     """One field of a form. A field without an error text is optional.
 
     label_in_message is the name of the field in the email or WhatsApp text.
-    check is an extra rule from main.js: "number", "phone-or-email" or "from-today".
+    check is an extra rule from main.js: "number", "phone", "phone-or-email" or "from-today".
     """
     is_optional = error_text == "" or check == "from-today"
     optional_html = " <span>(opțional)</span>" if is_optional else ""
@@ -518,7 +526,7 @@ TEAM_MEMBERS = [
      "email": "teodor.calugar@lgtrans.ro", "languages": "Engleză, Română", "photo": "team-teodor.jpg"},
     {"name": "Cosmin Jac", "role": "Dispecer Național Silo", "phone": "+40 754 069 452",
      "email": OFFICE_EMAIL, "languages": "Română", "photo": "team-cosmin.jpg"},
-    {"name": "Similia Bandura", "role": "Resurse Umane", "phone": "+40 264 313 343",
+    {"name": "Similia Bandura", "role": "Resurse Umane", "phone": HR_PHONE,
      "email": OFFICE_EMAIL, "languages": "Engleză, Română", "photo": ""},
     {"name": "Andrea Cocis", "role": "Contabilitate și Salarizare", "phone": "",
      "email": "", "languages": "", "photo": ""},
@@ -657,13 +665,50 @@ def build_contact_page():
 # 4f. Join the team page (Alătură-te echipei)
 # ============================================================
 
+def build_open_jobs_section():
+    """The open jobs. Hidden while OPEN_JOBS is empty."""
+    if not OPEN_JOBS:
+        return ""
+    jobs_html = ""
+    for job in OPEN_JOBS:
+        details_html = ""
+        for label, key in [("Cerințe", "requirements"), ("Program", "schedule"), ("Salariu", "pay")]:
+            if job.get(key):
+                details_html += f"<div><dt>{label}</dt><dd>{job[key]}</dd></div>"
+        jobs_html += f'<article class="job fade-in"><h3>{job["title"]}</h3><dl>{details_html}</dl><a class="text-link" href="#aplica">Completează formularul</a></article>'
+    return f'<section class="section" id="posturi">{build_section_heading("Locuri de muncă", "Posturi deschise")}<div class="jobs">{jobs_html}</div></section>'
+
+
+def build_application_form():
+    """The application form. It works like the quote form."""
+    fields_html = "".join([
+        build_form_field("nume", "Numele tău", "Nume", "Scrie numele tău.", autocomplete="name"),
+        build_form_field("telefon", "Telefon", "Telefon", "Scrie un număr de telefon corect.", field_type="tel", check="phone", autocomplete="tel"),
+        build_form_field("rol", "Rolul care te interesează", "Rol", "Scrie ce rol te interesează, de exemplu șofer."),
+        build_form_field("permis", "Categoriile permisului auto", "Permis auto, categorii"),
+        build_form_field("experienta", "Experiența ta", "Experiență", "Scrie pe scurt ce experiență ai. Dacă nu ai, scrie „fără experiență”.", field_type="textarea", is_wide=True),
+        build_form_field("mesaj", "Mesaj", "Mesaj", field_type="textarea", is_wide=True),
+    ])
+    return build_message_form(fields_html, "Candidatură – LG Trans", APPLICATION_EMAIL)
+
+
 def build_careers_page():
     banner_html = build_page_banner(
         "Alătură-te echipei!",
-        "Avem peste 300 de angajați și vrem să creștem cu fericire echipa.",
+        "Peste 300 de oameni lucrează la LG Trans.",
         "g9.jpeg",
     )
-    page_content = banner_html + f'<section class="section">{build_contact_boxes()}</section>'
+    hr_phone_link = HR_PHONE.replace(" ", "")
+    page_content = banner_html + f'''<section class="section two-columns">
+  <div class="fade-in"><p class="section-label">Echipa LG Trans</p><h2>Oamenii din spatele transporturilor</h2>
+    <p>Am pornit în 2002 cu un singur camion. Astăzi, șoferii, dispecerii, mecanicii și colegii din birou au grijă ca marfa să ajungă la destinație, în România și în Europa.</p>
+    <div class="actions"><a class="button" href="#aplica">Completează formularul</a><a class="button button-outline" href="despre.html#echipa">Vezi echipa</a></div></div>
+  <div class="photo-frame fade-in"><img src="{IMAGE_FOLDER}g16.jpg" alt="Flota și echipa LG Trans" loading="lazy"></div>
+</section>
+{build_open_jobs_section()}<section class="section" id="aplica">{build_section_heading("Formular", "Spune-ne despre tine")}
+  <p class="intro-text">Scrie-ne ce rol te interesează și ce experiență ai. Dacă ai întrebări, sună la Resurse Umane: <a class="text-link" href="tel:{hr_phone_link}">{HR_PHONE}</a>.</p>
+  {build_application_form()}</section>
+<section class="section">{build_section_heading("LG Trans", "Date de contact")}{build_contact_boxes()}</section>'''
     save_page("AlaturateEchipei.html", "Alătură-te echipei – LG Trans", page_content)
 
 

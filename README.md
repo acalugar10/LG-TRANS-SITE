@@ -14,6 +14,7 @@ Open `index.html` in a browser. Fonts and the map need an internet connection.
 | --- | --- |
 | Text, figures, team, services, menu, footer | `build.py` |
 | Quote email and WhatsApp number (`QUOTE_EMAIL`, `WHATSAPP_NUMBER`) | top of `build.py` |
+| Application email and open jobs (`APPLICATION_EMAIL`, `OPEN_JOBS`; hidden while empty) | top of `build.py` |
 | Goods, silo sizes, truck brands, electric trucks owned (hidden while empty) | top of `build.py` |
 | Colours, layout, design | `assets/style.css` |
 | Slideshow, menu, animations, photo viewer, forms | `assets/main.js` |
