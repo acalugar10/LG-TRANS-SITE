@@ -26,7 +26,13 @@ HEAD_OFFICE_ADDRESS = "407430 Moldovenești"
 SECOND_ADDRESS = "Str. Clujului 97, 401180 Turda"
 SECOND_ADDRESS_MAPS_LINK = "https://www.google.com/maps/search/?api=1&query=Str.+Clujului+97,+401180+Turda"
 
+# Where the quote requests go. TO CONFIRM: the right email and WhatsApp number.
+QUOTE_EMAIL = "office@lgtrans.ro"
+# For example "+40 700 000 000". While it is empty, every WhatsApp button is hidden.
+WHATSAPP_NUMBER = ""
+
 IMAGE_FOLDER = "assets/img/"
+QUOTE_FORM_LINK = "contact.html#cere-oferta"
 
 # The RO/EN switch stays hidden until the English pages exist.
 ENGLISH_PAGES_READY = False
@@ -78,6 +84,68 @@ def build_menu(current_file_name):
     return menu_html
 
 
+def get_whatsapp_link():
+    """The wa.me address, or "" when there is no number. wa.me wants only digits, with the country code."""
+    digits = "".join(character for character in WHATSAPP_NUMBER if character.isdigit())
+    if digits.startswith("00"):
+        digits = digits[2:]
+    elif digits.startswith("0"):
+        digits = "4" + digits   # 07xx... is a Romanian number: 407xx...
+    return f"https://wa.me/{digits}" if digits else ""
+
+
+def build_form_field(name, label, label_in_message, error_text="", field_type="text", check="", is_wide=False, autocomplete="off"):
+    """One field of a form. A field without an error text is optional.
+
+    label_in_message is the name of the field in the email or WhatsApp text.
+    check is an extra rule from main.js: "number", "phone-or-email" or "from-today".
+    """
+    is_optional = error_text == "" or check == "from-today"
+    optional_html = " <span>(opțional)</span>" if is_optional else ""
+    required_html = "" if is_optional else ' aria-required="true"'
+    wide_class = " is-wide" if is_wide else ""
+    attributes = (f'id="{name}" name="{name}" data-message-label="{label_in_message}" data-error="{error_text}" '
+                  f'data-check="{check}" aria-describedby="{name}-error" autocomplete="{autocomplete}"{required_html}')
+
+    if field_type == "textarea":
+        input_html = f'<textarea {attributes} maxlength="500"></textarea>'
+    else:
+        keyboard = ' inputmode="decimal"' if check == "number" else ""
+        input_html = f'<input type="{field_type}" {attributes} maxlength="100"{keyboard}>'
+
+    return f'<div class="form-field{wide_class}"><label for="{name}">{label}{optional_html}</label>{input_html}<p class="field-error" id="{name}-error"></p></div>'
+
+
+def build_message_form(fields_html, message_title, email_address):
+    """A form that writes a message for the visitor to send by WhatsApp or email.
+
+    The site has no server, so nothing is sent from here. main.js opens the app with the message ready.
+    """
+    whatsapp_link = get_whatsapp_link()
+    whatsapp_button_html = ""
+    whatsapp_result_html = ""
+    email_button_class = "button"
+    note_text = "Butonul deschide aplicația ta de email, cu mesajul gata scris."
+    if whatsapp_link:
+        whatsapp_button_html = '<button class="button button-whatsapp" type="submit" value="whatsapp">Trimite pe WhatsApp</button>'
+        whatsapp_result_html = '<p data-result-for="whatsapp" hidden><b>Mai ai un pas:</b> apasă Trimite în WhatsApp. Până atunci, mesajul nu ajunge la noi.</p>'
+        email_button_class = "button button-outline"
+        note_text = "Butoanele deschid WhatsApp sau aplicația ta de email, cu mesajul gata scris."
+
+    return f'''<form class="form-box message-form" novalidate data-message-title="{message_title}" data-email="{email_address}" data-whatsapp-link="{whatsapp_link}">
+  <div class="form-fields">{fields_html}</div>
+  <p class="form-note">{note_text} <b>Mesajul ajunge la noi doar după ce apeși Trimite acolo.</b></p>
+  <div class="actions">{whatsapp_button_html}<button class="{email_button_class}" type="submit" value="email">Trimite pe email</button></div>
+  <div role="status"><div class="form-result" hidden>
+    {whatsapp_result_html}<p data-result-for="email" hidden><b>Mai ai un pas:</b> apasă Trimite în aplicația de email. Până atunci, mesajul nu ajunge la noi.</p>
+    <p>Nu s-a deschis nimic? Copiază mesajul de mai jos și trimite-l la <a href="mailto:{email_address}"><b>{email_address}</b></a>.</p>
+    <textarea class="form-message" aria-label="Mesajul pregătit" readonly></textarea>
+    <button class="button button-outline copy-button" type="button" data-copied-text="Mesaj copiat">Copiază mesajul</button>
+  </div></div>
+  <noscript><p>Formularul are nevoie de JavaScript. Scrie-ne direct la {email_address}.</p></noscript>
+</form>'''
+
+
 def build_contact_boxes():
     """The clickable boxes with email, phones and addresses (contact and join the team pages)."""
     # (label, text shown, link)
@@ -104,6 +172,12 @@ def save_page(file_name, page_title, page_content):
     if ENGLISH_PAGES_READY:
         language_switch_html = '<span class="language-switch"><b>RO</b><a href="http://en.lgtrans.ro">EN</a></span>'
 
+    body_class = ""
+    whatsapp_corner_html = ""
+    if get_whatsapp_link():
+        body_class = ' class="has-whatsapp"'
+        whatsapp_corner_html = f'<a class="whatsapp-corner" href="{get_whatsapp_link()}" target="_blank" rel="noopener">WhatsApp</a>'
+
     second_address_html = ""
     if SECOND_ADDRESS:
         second_address_html = f'<p>Adresă: <a href="{SECOND_ADDRESS_MAPS_LINK}" target="_blank" rel="noopener">{SECOND_ADDRESS}</a></p>'
@@ -121,14 +195,14 @@ def save_page(file_name, page_title, page_content):
 <link rel="stylesheet" href="assets/style.css">
 <script>document.documentElement.classList.add('has-javascript')</script>
 </head>
-<body>
+<body{body_class}>
 <header class="site-header">
   <div class="top-bar"><a href="tel:{MAIN_PHONE_LINK}">{MAIN_PHONE}</a><a href="mailto:{OFFICE_EMAIL}">{OFFICE_EMAIL}</a></div>
   <div class="header-row">
-  <a class="logo" href="index.html"><img src="{IMAGE_FOLDER}logo.png" alt="LG Trans Silo Transport"></a>
-  <a class="call-button" href="tel:{MAIN_PHONE_LINK}">Sună</a>
+  <a class="logo" href="index.html"><img src="{IMAGE_FOLDER}logo.png" alt="LG Trans"><span class="logo-text"><b>Silo</b> <span>Transport</span></span></a>
   <button class="menu-button" aria-label="Meniu" aria-expanded="false"><span></span><span></span><span></span></button>
   <nav class="main-menu">{menu_html}{language_switch_html}</nav>
+  <a class="button header-button" href="{QUOTE_FORM_LINK}">Cere ofertă</a>
   </div>
 </header>
 <main>
@@ -136,7 +210,7 @@ def save_page(file_name, page_title, page_content):
 </main>
 <section class="contact-banner fade-in">
   <div><p class="section-label">Contact direct</p><h2>Vrei să afli mai multe?</h2></div>
-  <a class="button" href="tel:{MAIN_PHONE_LINK}">Sună acum</a>
+  <a class="button" href="tel:{MAIN_PHONE_LINK}">Sună: {MAIN_PHONE}</a>
 </section>
 <footer class="site-footer">
   <div class="footer-columns">
@@ -154,6 +228,7 @@ def save_page(file_name, page_title, page_content):
   </div>
   <p class="copyright">© LG Trans SRL</p>
 </footer>
+{whatsapp_corner_html}
 <div class="photo-viewer" role="dialog" aria-modal="true" aria-label="Imagine mărită" hidden>
   <button class="photo-viewer-close" aria-label="Închide">✕</button><button class="photo-viewer-previous" aria-label="Anterioara">‹</button>
   <img alt=""><button class="photo-viewer-next" aria-label="Următoarea">›</button><span class="photo-viewer-counter"></span>
@@ -214,7 +289,7 @@ def build_slideshow():
     <p class="section-label">Transport silo · Național & Internațional</p>
     <h1>Dacă vrei <em>SILO</em><br><span>(Aici vei găsi)!</span></h1>
     <p>Suntem una dintre cele mai mari companii de transport silo din România, cu peste 20 de ani de experiență.</p>
-    <div class="actions"><a class="button" href="tel:{MAIN_PHONE_LINK}">Contactează-ne acum</a><a class="button button-outline" href="servicii.html">Vezi serviciile</a></div>
+    <div class="actions"><a class="button" href="{QUOTE_FORM_LINK}">Cere ofertă</a><a class="button button-outline" href="servicii.html">Vezi serviciile</a></div>
   </div>
   <div class="slide-dots">{dots_html}</div></section>'''
 
@@ -236,7 +311,7 @@ def build_service_cards():
     cards_html = ""
     for photo_file, title, description, section_name in services:
         cards_html += f'''<article class="service-card fade-in"><div class="card-photo"><img src="{IMAGE_FOLDER}{photo_file}" alt="{title}" loading="lazy"></div>
-  <h3><a href="servicii.html#{section_name}">{title}</a></h3><p>{description}</p><a class="card-link" href="tel:{MAIN_PHONE_LINK}">Contactează-ne acum →</a></article>'''
+  <h3><a href="servicii.html#{section_name}">{title}</a></h3><p>{description}</p><a class="card-link" href="{QUOTE_FORM_LINK}">Cere ofertă →</a></article>'''
     return f'<div class="service-cards">{cards_html}</div>'
 
 
@@ -334,9 +409,15 @@ def build_services_page():
         for paragraph in paragraphs:
             paragraphs_html += f"<p>{paragraph}</p>"
 
+        # The quote form is about transport. For cleaning and truck service, visitors call.
+        if section_name == "transport":
+            button_html = f'<a class="button" href="{QUOTE_FORM_LINK}">Cere ofertă</a>'
+        else:
+            button_html = f'<a class="button" href="tel:{MAIN_PHONE_LINK}">Sună: {MAIN_PHONE}</a>'
+
         page_content += f'''<section class="{section_classes}" id="{section_name}">
   <div class="photo-frame fade-in"><img src="{IMAGE_FOLDER}{photo_file}" alt="{title}" loading="lazy"></div>
-  <div class="fade-in"><p class="section-label">Serviciul {service_number}</p><h2>{title}</h2>{paragraphs_html}<a class="button" href="tel:{MAIN_PHONE_LINK}">Contactează-ne acum</a></div></section>'''
+  <div class="fade-in"><p class="section-label">Serviciul {service_number}</p><h2>{title}</h2>{paragraphs_html}{button_html}</div></section>'''
 
     save_page("servicii.html", "Servicii – LG Trans", page_content)
 
@@ -465,9 +546,28 @@ def build_gallery_page():
 # 4e. Contact page
 # ============================================================
 
+def build_quote_form():
+    """The "Cere ofertă" form."""
+    fields_html = "".join([
+        build_form_field("de-unde", "De unde pleacă marfa", "De la", "Scrie localitatea și țara de plecare."),
+        build_form_field("unde", "Unde ajunge marfa", "Până la", "Scrie localitatea și țara de sosire."),
+        build_form_field("marfa", "Tipul mărfii", "Marfă", "Scrie ce marfă vrei să transporți."),
+        build_form_field("tone", "Cantitatea, în tone", "Cantitate (tone)", "Scrie cantitatea în cifre, de exemplu 24.", check="number"),
+        build_form_field("data", "Data dorită", "Data dorită", "Alege ziua de azi sau una viitoare.", field_type="date", check="from-today"),
+        build_form_field("firma", "Firma", "Firmă", autocomplete="organization"),
+        build_form_field("nume", "Numele tău", "Nume", "Scrie numele tău.", autocomplete="name"),
+        build_form_field("contact", "Telefon sau email", "Telefon sau email", "Scrie un număr de telefon sau un email corect.", check="phone-or-email"),
+        build_form_field("mesaj", "Mesaj", "Mesaj", field_type="textarea", is_wide=True),
+    ])
+    return build_message_form(fields_html, "Cerere de ofertă – transport silo", QUOTE_EMAIL)
+
+
 def build_contact_page():
     banner_html = build_page_banner("Contact", "Scrie-ne sau sună-ne. Îți răspundem cu drag.", "g9.jpeg")
-    page_content = banner_html + f'''<section class="section">{build_contact_boxes()}
+    page_content = banner_html + f'''<section class="section" id="cere-oferta">{build_section_heading("Transport silo", "Cere ofertă")}
+  <p class="intro-text">Spune-ne ce ai de transportat. Pentru curățare silo sau service, sună-ne la <a class="text-link" href="tel:{MAIN_PHONE_LINK}">{MAIN_PHONE}</a>.</p>
+  {build_quote_form()}</section>
+<section class="section">{build_section_heading("LG Trans", "Date de contact")}{build_contact_boxes()}
   <div class="map fade-in"><iframe title="Harta sediului LG Trans" loading="lazy" src="https://www.google.com/maps?q={MAP_PIN_POSITION}&z=16&output=embed"></iframe></div>
   <p class="centered"><a class="button button-outline" href="{GOOGLE_MAPS_LINK}" target="_blank" rel="noopener">Deschide în Google Maps</a></p></section>'''
     save_page("contact.html", "Contact – LG Trans", page_content)

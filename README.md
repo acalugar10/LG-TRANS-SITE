@@ -13,8 +13,9 @@ Open `index.html` in a browser. Fonts and the map need an internet connection.
 | What to change | Where |
 | --- | --- |
 | Text, figures, team, services, menu, footer | `build.py` |
+| Quote email and WhatsApp number (`QUOTE_EMAIL`, `WHATSAPP_NUMBER`) | top of `build.py` |
 | Colours, layout, design | `assets/style.css` |
-| Slideshow, menu, animations, photo viewer | `assets/main.js` |
+| Slideshow, menu, animations, photo viewer, forms | `assets/main.js` |
 | Photos and logos | `assets/img/` |
 
 **Do not edit the `.html` files directly.** They are generated from `build.py`, so your changes would be overwritten. After editing `build.py`, run:

@@ -4,6 +4,8 @@
 //   3. Slideshow on the home page
 //   4. Sections fading in, and numbers counting up
 //   5. Full-screen photo viewer
+//   6. Forms that prepare a WhatsApp or email message
+//   7. WhatsApp button in the corner
 
 const SECONDS_PER_SLIDE = 6;
 const COUNTING_DURATION_MILLISECONDS = 1400;
@@ -264,4 +266,159 @@ if (photoLinks.length > 0) {
     if (event.key === 'ArrowLeft') showPhoto(currentPhotoNumber - 1);
     if (event.key === 'ArrowRight') showPhoto(currentPhotoNumber + 1);
   });
+}
+
+
+// ------------------------------------------------------------
+// 6. Forms
+// The site cannot send messages itself. We check the fields, write the
+// message, and open WhatsApp or the email app. The visitor presses Send there.
+// All the texts come from build.py.
+// ------------------------------------------------------------
+function getTodayAsText() {
+  const today = new Date();
+  const month = String(today.getMonth() + 1).padStart(2, '0');
+  const day = String(today.getDate()).padStart(2, '0');
+  return `${today.getFullYear()}-${month}-${day}`; // the same format as a date field
+}
+
+function isFieldCorrect(field) {
+  const value = field.value.trim();
+
+  if (value === '') {
+    // badInput: a date that was only partly filled in.
+    return field.getAttribute('aria-required') !== 'true' && !field.validity.badInput;
+  }
+  if (field.dataset.check === 'number') {
+    return /^\d+([.,]\d+)*$/.test(value) && /[1-9]/.test(value);
+  }
+  if (field.dataset.check === 'phone-or-email') {
+    const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+    const isPhone = /^[\d\s+().\/-]+$/.test(value) && value.replace(/\D/g, '').length >= 7;
+    return isEmail || isPhone;
+  }
+  if (field.dataset.check === 'from-today') {
+    return value >= getTodayAsText();
+  }
+  return true;
+}
+
+// Shows or hides the error under a field. Returns true if the field is correct.
+function checkField(field) {
+  const isCorrect = isFieldCorrect(field);
+  field.setAttribute('aria-invalid', !isCorrect);
+  document.getElementById(field.id + '-error').textContent = isCorrect ? '' : field.dataset.error;
+  return isCorrect;
+}
+
+// One line for each filled-in field, for example "Marfă: ciment".
+function writeMessage(form, fields) {
+  const lines = [form.dataset.messageTitle, ''];
+  fields.forEach((field) => {
+    let value = field.value.trim();
+    if (value === '') {
+      return;
+    }
+    if (field.type === 'date') {
+      value = value.split('-').reverse().join('.'); // 2027-01-31 becomes 31.01.2027
+    }
+    lines.push(`${field.dataset.messageLabel}: ${value}`);
+  });
+  return lines.join('\n');
+}
+
+document.querySelectorAll('.message-form').forEach((form) => {
+  const fields = [...form.querySelectorAll('[data-message-label]')];
+  const result = form.querySelector('.form-result');
+  const messageBox = form.querySelector('.form-message');
+  const copyButton = form.querySelector('.copy-button');
+  const copyButtonText = copyButton.textContent;
+
+  fields.forEach((field) => {
+    // Once an error is shown, it goes away as soon as the field is corrected.
+    field.addEventListener('input', () => {
+      if (field.getAttribute('aria-invalid') === 'true') {
+        checkField(field);
+      }
+      // The prepared message is now out of date.
+      result.hidden = true;
+    });
+  });
+
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+
+    const wrongFields = fields.filter((field) => !checkField(field));
+    if (wrongFields.length > 0) {
+      result.hidden = true;
+      wrongFields[0].focus();
+      return;
+    }
+
+    const message = writeMessage(form, fields);
+    const chosenApp = event.submitter.value; // "whatsapp" or "email"
+
+    messageBox.value = message;
+    copyButton.textContent = copyButtonText;
+    form.querySelectorAll('[data-result-for]').forEach((text) => {
+      text.hidden = text.dataset.resultFor !== chosenApp;
+    });
+    result.hidden = false;
+
+    if (chosenApp === 'whatsapp') {
+      window.open(`${form.dataset.whatsappLink}?text=${encodeURIComponent(message)}`, '_blank', 'noopener');
+    } else {
+      const subject = encodeURIComponent(form.dataset.messageTitle);
+      const body = encodeURIComponent(message.replace(/\r?\n/g, '\r\n')); // email needs this kind of line break
+      window.location.href = `mailto:${form.dataset.email}?subject=${subject}&body=${body}`;
+    }
+  });
+
+  copyButton.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(messageBox.value);
+      copyButton.textContent = copyButton.dataset.copiedText;
+    } catch (error) {
+      // Copying is not allowed here: select the text, so the visitor can copy it.
+      messageBox.focus();
+      messageBox.select();
+    }
+  });
+});
+
+
+// ------------------------------------------------------------
+// 7. WhatsApp button in the corner (only when build.py has a number)
+// It hides while the visitor fills in a form. On phones it also hides at the
+// top of the page and while scrolling down, so it does not cover the text.
+// ------------------------------------------------------------
+const whatsappButton = document.querySelector('.whatsapp-corner');
+
+if (whatsappButton) {
+  const messageForm = document.querySelector('.message-form');
+  let previousScroll = window.scrollY;
+  let isScrollingDown = false;
+
+  const updateWhatsappButton = () => {
+    const isPhone = window.innerWidth <= 820;
+    const isAtPageTop = window.scrollY < window.innerHeight / 2;
+    const isAtPageEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 5;
+    if (window.scrollY !== previousScroll) {
+      isScrollingDown = window.scrollY > previousScroll;
+      previousScroll = window.scrollY;
+    }
+
+    let isFormVisible = false;
+    if (messageForm) {
+      const formPosition = messageForm.getBoundingClientRect();
+      isFormVisible = formPosition.top < window.innerHeight && formPosition.bottom > 0;
+    }
+
+    const shouldHide = isFormVisible || (isPhone && !isAtPageEnd && (isAtPageTop || isScrollingDown));
+    whatsappButton.classList.toggle('is-out-of-the-way', shouldHide);
+  };
+
+  window.addEventListener('scroll', updateWhatsappButton, { passive: true });
+  window.addEventListener('resize', updateWhatsappButton);
+  updateWhatsappButton();
 }

@@ -2,18 +2,20 @@
    Colours and shared sizes. Change them here and the whole site follows.
    ============================================================ */
 :root {
-  --red: #c4161c;
-  --red-dark: #a01015;
-  --dark: #2b201a;
-  --background: #f3eadb;
-  --paper: #fcf8f0;
-  --tan: #e2d0b2;
-  --border-color: #d6c5a9;
-  --text: #2b201a;
-  --text-muted: #5f4d40;
+  /* Red, black and white come from the LG Trans logo. */
+  --red: #dc161d;
+  --red-dark: #b00f15;
+  --dark: #231f20;
+  --background: #f2f2f3;
+  --paper: #fff;
+  --light-gray: #dddcdd;
+  --border-color: #d3d2d4;
+  --text: #231f20;
+  --text-muted: #58545a;
+  --whatsapp: #0f7a3f;
   --font: Barlow,"Segoe UI",Arial,sans-serif;
   --corner: 4px;
-  --header-height: 112px;
+  --header-height: 124px;
   /* The content is never wider than 1240px, also on very large screens. */
   --side-padding: max(clamp(20px,5vw,64px),(100vw - 1240px)/2);
   --section-space: clamp(56px,7vw,96px);
@@ -120,24 +122,42 @@ h3 {
   text-underline-offset: 4px;
 }
 .top-bar :focus-visible {
-  outline-color: var(--tan);
+  outline-color: var(--light-gray);
 }
 .header-row {
-  height: 76px;
+  height: 88px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 24px;
   padding: 0 var(--side-padding);
 }
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
 .logo img {
-  height: 54px;
+  height: 68px;
   width: auto;
+}
+/* "Silo Transport" written out, because it is too small to read inside the logo. */
+.logo-text {
+  display: grid;
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: .03em;
+  text-transform: uppercase;
+}
+.logo-text b {
+  color: var(--red);
 }
 .main-menu {
   display: flex;
   align-items: center;
-  gap: 30px;
+  gap: 26px;
+  margin-left: auto;
   font-weight: 600;
 }
 .main-menu a {
@@ -180,7 +200,6 @@ h3 {
   color: var(--red);
 }
 /* Only shown on phones and tablets. */
-.call-button,
 .menu-button {
   display: none;
 }
@@ -203,6 +222,9 @@ h3 {
    ============================================================ */
 .button {
   display: inline-block;
+  font-family: inherit;
+  font-size: inherit;
+  cursor: pointer;
   background: var(--red);
   color: #fff;
   padding: 13px 26px;
@@ -225,6 +247,18 @@ h3 {
   background: var(--dark);
   border-color: var(--dark);
   color: var(--paper);
+}
+.header-button {
+  padding: 10px 20px;
+  white-space: nowrap;
+}
+.button-whatsapp {
+  background: var(--whatsapp);
+  border-color: var(--whatsapp);
+}
+.button-whatsapp:hover {
+  background: #0b5f31;
+  border-color: #0b5f31;
 }
 /* On top of the dark photo. */
 .hero .button-outline {
@@ -313,7 +347,7 @@ h3 {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg,rgba(30,21,16,.9),rgba(30,21,16,.74) 38%,rgba(30,21,16,0) 72%);
+  background: linear-gradient(90deg,rgba(20,17,18,.9),rgba(20,17,18,.74) 38%,rgba(20,17,18,0) 72%);
 }
 .hero-content {
   position: relative;
@@ -321,7 +355,7 @@ h3 {
 }
 .hero .section-label,
 .page-banner .section-label {
-  color: var(--tan);
+  color: var(--light-gray);
 }
 .hero h1 em {
   font-style: normal;
@@ -371,11 +405,7 @@ h3 {
 }
 .stats div {
   padding: 4px 24px;
-  border-left: 1px solid rgba(226,208,178,.35);
-}
-.stats div:first-child {
-  padding-left: 0;
-  border: 0;
+  border-left: 3px solid var(--red);
 }
 .stats strong {
   display: block;
@@ -385,7 +415,7 @@ h3 {
 }
 .stats small {
   display: block;
-  color: var(--tan);
+  color: var(--light-gray);
   font-size: 1rem;
   line-height: 1.4;
   margin-top: 4px;
@@ -503,7 +533,7 @@ main>.section:nth-of-type(even) {
 }
 .values article {
   padding-top: 20px;
-  border-top: 3px solid var(--dark);
+  border-top: 3px solid var(--red);
 }
 .values h3 {
   margin-bottom: 10px;
@@ -576,7 +606,7 @@ main>.section:nth-of-type(even) {
   justify-content: flex-end;
   padding: calc(var(--header-height) + 48px) var(--side-padding) 44px;
   color: #fff;
-  background: linear-gradient(0deg,rgba(30,21,16,.9),rgba(30,21,16,.7) 50%,rgba(30,21,16,0) 92%),var(--banner-photo) center/cover var(--dark);
+  background: linear-gradient(0deg,rgba(20,17,18,.9),rgba(20,17,18,.7) 50%,rgba(20,17,18,0) 92%),var(--banner-photo) center/cover var(--dark);
 }
 .page-banner>p:last-child {
   max-width: 620px;
@@ -607,7 +637,7 @@ main>.section:nth-of-type(even) {
 span.member-photo {
   display: grid;
   place-items: center;
-  background: var(--tan);
+  background: var(--light-gray);
   font-size: 2.4rem;
   font-weight: 600;
 }
@@ -635,6 +665,13 @@ span.member-photo {
   color: var(--text-muted);
   font-size: .95rem;
   margin-top: 8px;
+}
+.text-link {
+  color: var(--red);
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 .intro-text {
   max-width: 70ch;
@@ -683,7 +720,7 @@ span.member-photo {
   position: fixed;
   inset: 0;
   z-index: 50;
-  background: rgba(30,21,16,.95);
+  background: rgba(20,17,18,.95);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -722,7 +759,107 @@ span.member-photo {
 .photo-viewer-counter {
   position: absolute;
   bottom: 14px;
-  color: var(--tan);
+  color: var(--light-gray);
+}
+
+/* ============================================================
+   Forms (quote request) and the WhatsApp button in the corner
+   ============================================================ */
+.form-box {
+  max-width: 920px;
+  padding: clamp(20px,4vw,40px);
+  background: #fff;
+  border: 1px solid var(--border-color);
+  border-top: 4px solid var(--red);
+  border-radius: var(--corner);
+}
+.form-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px 24px;
+}
+.form-field.is-wide {
+  grid-column: 1/-1;
+}
+.form-field label {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.form-field label span {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+.form-field input,
+.form-field select,
+.form-field textarea {
+  display: block;
+  width: 100%;
+  min-height: 50px;
+  padding: 11px 14px;
+  font: inherit;
+  color: var(--text);
+  background: #fff;
+  border: 1px solid #85818a;
+  border-radius: var(--corner);
+}
+.form-field textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+.form-field [aria-invalid=true] {
+  border: 2px solid var(--red);
+}
+.field-error {
+  margin-top: 6px;
+  color: var(--red-dark);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.field-error:empty {
+  display: none;
+}
+.form-note {
+  margin: 28px 0 18px;
+  color: var(--text-muted);
+}
+.form-result {
+  margin-top: 24px;
+  padding: 20px;
+  background: var(--background);
+  border-left: 4px solid var(--dark);
+}
+.form-result textarea {
+  display: block;
+  width: 100%;
+  height: 220px;
+  margin: 14px 0;
+  padding: 12px 14px;
+  font: inherit;
+  border: 1px solid var(--border-color);
+  border-radius: var(--corner);
+}
+.whatsapp-corner {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 15;
+  padding: 11px 18px;
+  color: #fff;
+  background: var(--whatsapp);
+  border: 2px solid #fff;
+  border-radius: var(--corner);
+  font-weight: 600;
+  line-height: 1.4;
+}
+.whatsapp-corner.is-out-of-the-way {
+  visibility: hidden;
+}
+/* Room under the footer, so the button never sits on top of its text. */
+.has-whatsapp .site-footer {
+  padding-bottom: 92px;
 }
 
 /* ============================================================
@@ -777,18 +914,32 @@ span.member-photo {
   gap: 24px;
   align-items: center;
   justify-content: space-between;
-  background: var(--tan);
+  background: var(--red);
+  color: #fff;
 }
 .contact-banner h2 {
   margin: 0;
 }
 .contact-banner .section-label {
-  color: var(--red-dark);
+  color: #fff;
+}
+.contact-banner .button {
+  background: #fff;
+  border-color: #fff;
+  color: var(--dark);
+}
+.contact-banner .button:hover {
+  background: var(--dark);
+  border-color: var(--dark);
+  color: #fff;
+}
+.contact-banner :focus-visible {
+  outline-color: #fff;
 }
 .site-footer {
   background: var(--dark);
   padding: 56px var(--side-padding) 24px;
-  color: var(--tan);
+  color: var(--light-gray);
 }
 .footer-columns {
   display: grid;
@@ -805,7 +956,7 @@ span.member-photo {
   text-underline-offset: 4px;
 }
 .site-footer :focus-visible {
-  outline-color: var(--tan);
+  outline-color: var(--light-gray);
 }
 .footer-logo {
   height: 84px;
@@ -814,7 +965,7 @@ span.member-photo {
 .copyright {
   margin-top: 40px;
   padding-top: 18px;
-  border-top: 1px solid rgba(226,208,178,.3);
+  border-top: 1px solid rgba(255,255,255,.25);
   font-size: 1rem;
 }
 
@@ -832,12 +983,12 @@ span.member-photo {
 /* ============================================================
    Smaller screens: tablets and phones
    ============================================================ */
-@media(max-width:1100px) {
+@media(max-width:1180px) {
   :root {
-    --header-height: 68px;
+    --header-height: 104px;
   }
   .top-bar {
-    display: none;
+    justify-content: space-between;
   }
   .header-row {
     height: 68px;
@@ -847,18 +998,16 @@ span.member-photo {
     margin-right: auto;
   }
   .logo img {
-    height: 48px;
+    height: 52px;
   }
   .menu-button {
     display: block;
   }
-  .call-button {
-    display: block;
-    padding: 8px 16px;
-    border: 2px solid var(--dark);
-    border-radius: var(--corner);
-    font-weight: 600;
-    line-height: 1.4;
+  .header-button {
+    order: 1;
+  }
+  .menu-button {
+    order: 2;
   }
   .main-menu {
     position: fixed;
@@ -955,11 +1104,10 @@ span.member-photo {
     gap: 24px 20px;
     padding-top: 28px;
     padding-bottom: 28px;
-    border-top: 1px solid rgba(226,208,178,.3);
+    border-top: 1px solid rgba(255,255,255,.25);
   }
   .stats div {
-    padding: 0;
-    border: 0;
+    padding: 0 0 0 12px;
   }
   .press-logos,
   .logo-grid,
@@ -976,6 +1124,30 @@ span.member-photo {
   }
 }
 @media(max-width:520px) {
+  .header-row {
+    gap: 8px;
+  }
+  .logo {
+    gap: 8px;
+  }
+  .logo img {
+    height: 44px;
+  }
+  .logo-text {
+    font-size: .92rem;
+    letter-spacing: 0;
+  }
+  .header-button {
+    padding: 8px 12px;
+    font-size: 1rem;
+  }
+  .form-fields {
+    grid-template-columns: 1fr;
+  }
+  .form-box .button {
+    width: 100%;
+    text-align: center;
+  }
   .contact-boxes,
   .team-grid {
     grid-template-columns: 1fr;
@@ -984,6 +1156,17 @@ span.member-photo {
     grid-column: auto;
   }
 }
+/* Very narrow phones */
+@media(max-width:380px) {
+  .logo-text {
+    font-size: .8rem;
+  }
+  .header-button {
+    padding: 8px 9px;
+    font-size: .92rem;
+  }
+}
+
 @media(prefers-reduced-motion:reduce) {
   * {
     transition: none!important;
