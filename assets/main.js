@@ -7,6 +7,7 @@
 
 const SECONDS_PER_SLIDE = 6;
 const COUNTING_DURATION_MILLISECONDS = 1400;
+const TEXT_LEAVE_MILLISECONDS= 600;
 
 // Some visitors turn on "reduce motion" on their device. We respect that.
 const visitorPrefersLessMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -58,19 +59,36 @@ window.addEventListener('scroll', updateProgressLine, { passive: true });
 // ------------------------------------------------------------
 const slides = document.querySelectorAll('.slide');
 const slideDots = document.querySelectorAll('.slide-dots button');
+const heroText = document.querySelector('.hero-content');
 let currentSlideNumber = 0;
 let slideshowTimer;
 
-function showSlide(slideNumber) {
-  currentSlideNumber = slideNumber;
-  slides.forEach((slide, position) => {
-    slide.classList.toggle('is-current', position === slideNumber);
-  });
-  slideDots.forEach((dot, position) => {
-    dot.classList.toggle('is-current', position === slideNumber);
-  });
-}
+function showSlide(slideNumber) 
+{
+  if(slideNumber === currentSlideNumber)
+  {
+    return;
+  }
 
+
+const previousSlideNumber = currentSlideNumber;
+currentSlideNumber = slideNumber;
+
+slides.forEach((slide,position) =>
+{
+  slide.classList.toggle('is-current', position === currentSlideNumber);
+  slide.classList.toggle('is-leaving', position === previousSlideNumber);
+});
+slideDots.forEach((dot, position) =>
+{
+  dot.classList.toggle('is-current', position === currentSlideNumber);
+});
+heroText.classList.add('is-leaving');
+setTimeout(() => {
+  heroText.classList.remove('is-leaving');
+}, TEXT_LEAVE_MILLISECONDS);
+
+}
 function showNextSlide() {
   // After the last slide, go back to the first one.
   const nextSlideNumber = (currentSlideNumber + 1) % slides.length;
