@@ -73,7 +73,7 @@ h3 {
 /* The red text above each heading. */
 .section-label {
   color: var(--red);
-  font-size: clamp(1.6rem,2.5vw,2.2rem);
+  font-size: clamp(2rem,3.5vw,3rem);
   line-height: 1.2;
   font-style: italic;
   font-weight: 700;
