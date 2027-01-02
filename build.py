@@ -17,7 +17,8 @@ MAIN_PHONE_LINK = "+40757104373"        # as dialled when clicked
 SECOND_PHONE = "+40 786 315 663"
 SECOND_PHONE_LINK = "+40786315663"
 OFFICE_EMAIL = "office@lgtrans.ro"
-GOOGLE_MAPS_LINK = "https://www.google.com/maps/place/LG+Trans/@46.5880188,23.7541062,16.52z/data=!4m5!3m4!1s0x474968d9fb2b2a09:0xefb7c021ce2208b!8m2!3d46.5884956!4d23.7540144"
+GOOGLE_MAPS_LINK = "https://www.google.com/maps/place/LG+Trans/@46.5309819,23.7784964,17z/data=!3m1!4b1!4m6!3m5!1s0x474968d9fb2b2a09:0xefb7c021ce2208b!8m2!3d46.5309819!4d23.7810713!16s%2Fg%2F1hdzcqmk9"
+MAP_PIN_POSITION = "46.5309819,23.7810713"   # latitude,longitude of the pin on the contact page
 HEAD_OFFICE_ADDRESS = "407430 Moldovenesti"
 IMAGE_FOLDER = "assets/img/"
 
@@ -80,7 +81,7 @@ def save_page(file_name, page_title, page_content):
 <meta name="robots" content="noindex, nofollow">
 <meta name="description" content="LG Trans – companie de transport silo din România, fondată în 2002. Transport rutier silo, curățare silo, service camioane și remorci.">
 <link rel="icon" href="{IMAGE_FOLDER}logo.png">
-<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,500;0,600;0,700;1,700&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,700;1,700&family=Merienda:wght@500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css">
 <script>document.documentElement.classList.add('has-javascript')</script>
 </head>
@@ -439,7 +440,7 @@ def build_contact_page():
 
     banner_html = build_page_banner("Contact", "Scrie-ne sau sună-ne. Îți răspundem cu drag.", "g9.jpeg")
     page_content = banner_html + f'''<section class="section"><div class="contact-boxes">{boxes_html}</div>
-  <div class="map fade-in"><iframe title="Harta sediului LG Trans" loading="lazy" src="https://www.google.com/maps?q=46.5884956,23.7540144&z=16&output=embed"></iframe></div>
+  <div class="map fade-in"><iframe title="Harta sediului LG Trans" loading="lazy" src="https://www.google.com/maps?q={MAP_PIN_POSITION}&z=16&output=embed"></iframe></div>
   <p class="centered"><a class="button button-outline" href="{GOOGLE_MAPS_LINK}" target="_blank" rel="noopener">Deschide în Google Maps</a></p></section>'''
     save_page("contact.html", "Contact – LG Trans", page_content)
 
