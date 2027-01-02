@@ -8,6 +8,7 @@
 const SECONDS_PER_SLIDE = 6;
 const COUNTING_DURATION_MILLISECONDS = 1400;
 const TEXT_LEAVE_MILLISECONDS= 600;
+const SWIPE_DISTANCE_PIXELS = 50;
 
 // Some visitors turn on "reduce motion" on their device. We respect that.
 const visitorPrefersLessMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -94,6 +95,11 @@ function showNextSlide() {
   const nextSlideNumber = (currentSlideNumber + 1) % slides.length;
   showSlide(nextSlideNumber);
 }
+function showPreviousSlide()
+{
+  const previousSlideNumber = (currentSlideNumber - 1 + slides.length) % slides.length;
+  showSlide(previousSlideNumber);
+}
 
 function startSlideshow() {
   clearInterval(slideshowTimer);
@@ -110,6 +116,41 @@ if (slides.length > 0) {
       startSlideshow(); // restart the timer, so the chosen photo stays a while
     });
   });
+
+  const hero = document.querySelector('.hero');
+  let swipeStartX = null; // null means: not swiping
+
+  hero.addEventListener('pointerdown', (event) => {
+    // Pressing a button or a dot is a click, not a swipe.
+    if (event.target.closest('a, button')) {
+      return;
+    }
+    swipeStartX = event.clientX;
+  });
+
+  window.addEventListener('pointerup', (event) => {
+    if (swipeStartX === null) {
+      return;
+    }
+    const swipeDistance = event.clientX - swipeStartX;
+    swipeStartX = null;
+
+    // Too small a movement is just a click.
+    if (Math.abs(swipeDistance) < SWIPE_DISTANCE_PIXELS) {
+      return;
+    }
+    if (swipeDistance < 0) {
+      showNextSlide(); // dragged to the left
+    } else {
+      showPreviousSlide(); // dragged to the right
+    }
+    startSlideshow(); // restart the timer
+  });
+
+  window.addEventListener('pointercancel', () => {
+    swipeStartX = null;
+  });
+
   startSlideshow();
 }
 
