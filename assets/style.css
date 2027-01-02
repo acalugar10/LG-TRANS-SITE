@@ -247,6 +247,11 @@ h3 {
   align-items: center;
   padding: 120px var(--side-padding) 140px;
   overflow: hidden;
+  /* Swiping: show a hand, don't highlight text while dragging,
+     and still let phones scroll up and down. */
+  cursor: grab;
+  user-select: none;
+  touch-action: pan-y;
 }
 .slides,
 .slide {
@@ -277,6 +282,9 @@ h3 {
   position: absolute;
   inset: 0;
   background: linear-gradient(90deg,rgba(16,14,15,.95),rgba(16,14,15,.6) 50%,rgba(16,14,15,.25)),linear-gradient(0deg,var(--background),transparent 35%),repeating-linear-gradient(0deg,transparent 0 3px,rgba(0,0,0,.18) 3px 4px);
+}
+.hero:active {
+  cursor: grabbing;
 }
 .hero-content {
   position: relative;
