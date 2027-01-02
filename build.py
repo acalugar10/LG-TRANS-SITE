@@ -143,7 +143,7 @@ def build_key_figures():
     # (number, sign after the number, description)
     key_figures = [
         (106, "", "ansambluri silo în flotă"),
-        (170, "+", "angajați"),
+        (300, "+", "angajați"),
         (700000, "+", "tone transportate anual"),
         (20, "+", "ani de experiență"),
     ]
@@ -243,7 +243,7 @@ def build_home_page():
 <section class="section two-columns">
   <div class="photo-collage fade-in"><img src="{IMAGE_FOLDER}g11.jpg" alt="Camion LG Trans acoperit de zăpadă" loading="lazy"><img src="{IMAGE_FOLDER}g14.jpg" alt="Flota LG Trans" loading="lazy"></div>
   <div class="fade-in"><p class="section-label">Despre LG Trans</p><h2>Experți cu renume<span class="red-dot" aria-hidden="true"></span></h2>
-    <p>LG Trans are o echipă de peste <b>170 de angajați</b> și are un număr de peste <b>100 de camioane</b> care circulă atât la nivel național, cât și internațional.</p>
+    <p>LG Trans are o echipă de peste <b>300 de angajați</b> și are un număr de peste <b>100 de camioane</b> care circulă atât la nivel național, cât și internațional.</p>
     <a class="button" href="despre.html">Vezi mai multe</a></div>
 </section>
 <section class="section">{build_section_heading("Valorile noastre", "Ce ne recomandă")}
