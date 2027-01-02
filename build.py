@@ -31,11 +31,29 @@ QUOTE_EMAIL = "office@lgtrans.ro"
 # For example "+40 700 000 000". While it is empty, every WhatsApp button is hidden.
 WHATSAPP_NUMBER = ""
 
+# Facts we still need. While a setting is empty, that part of the site stays hidden.
+# How many electric trucks the company owns, for example "2" (home page).
+ELECTRIC_TRUCKS_OWNED = ""
+# "Ce transportăm" on the services page, for example ["Ciment", "Făină"].
+GOODS_TRANSPORTED = []
+# "Flota noastră" on the services page, for example ["60 m³"] and ["Mercedes-Benz"].
+SILO_SIZES = []
+TRUCK_BRANDS = []
+
 IMAGE_FOLDER = "assets/img/"
 QUOTE_FORM_LINK = "contact.html#cere-oferta"
 
 # The RO/EN switch stays hidden until the English pages exist.
 ENGLISH_PAGES_READY = False
+
+
+# Shown on the home page (names) and on the about page (scans).
+# (image file, certificate name, what the standard is about)
+CERTIFICATES = [
+    ("cert2.jpg", "ISO 9001", "Managementul calității"),
+    ("cert1.jpg", "ISO 14001:2015", "Managementul mediului"),
+    ("cert3.jpg", "GMP+ B4", "Transportul furajelor"),
+]
 
 
 # ============================================================
@@ -286,8 +304,8 @@ def build_slideshow():
 
     return f'''<section class="hero"><div class="slides">{slides_html}</div>
   <div class="hero-content">
-    <p class="section-label">Transport silo · Național & Internațional</p>
-    <h1>Dacă vrei <em>SILO</em><br><span>(Aici vei găsi)!</span></h1>
+    <h1>Transport silo în România și Europa</h1>
+    <p class="hero-slogan">Dacă vrei SILO (Aici vei găsi)!</p>
     <p>Suntem una dintre cele mai mari companii de transport silo din România, cu peste 20 de ani de experiență.</p>
     <div class="actions"><a class="button" href="{QUOTE_FORM_LINK}">Cere ofertă</a><a class="button button-outline" href="servicii.html">Vezi serviciile</a></div>
   </div>
@@ -313,6 +331,33 @@ def build_service_cards():
         cards_html += f'''<article class="service-card fade-in"><div class="card-photo"><img src="{IMAGE_FOLDER}{photo_file}" alt="{title}" loading="lazy"></div>
   <h3><a href="servicii.html#{section_name}">{title}</a></h3><p>{description}</p><a class="card-link" href="{QUOTE_FORM_LINK}">Cere ofertă →</a></article>'''
     return f'<div class="service-cards">{cards_html}</div>'
+
+
+def build_electric_trucks_section():
+    """The dark section about the electric truck test."""
+    article_link = "https://turdanews.net/lg-trans-turda-este-prima-companie-din-romania-care-testeaza-in-conditii-reale-un-camion-electric-produs-de-mercedes-benz-trucks/"
+
+    trucks_owned_html = ""
+    if ELECTRIC_TRUCKS_OWNED:
+        trucks_owned_html = f"<p><b>Camioane electrice în flota noastră: {ELECTRIC_TRUCKS_OWNED}</b></p>"
+
+    return f'''<section class="section electric-trucks" id="camioane-electrice"><div class="two-columns">
+  <div class="fade-in"><p class="section-label">Camioane electrice</p><h2>Camionul electric eActros&nbsp;600, testat de LG Trans</h2>
+    <p>În decembrie 2024, LG Trans a fost anunțată drept prima companie din România care testează camionul electric Mercedes-Benz eActros 600 în condiții reale de transport.</p>{trucks_owned_html}
+    <a class="button button-outline" href="{article_link}" target="_blank" rel="noopener">Citește în Turda News ↗</a></div>
+  <dl class="electric-facts fade-in">
+    <div><dt>Camion testat</dt><dd>Mercedes-Benz eActros 600</dd></div>
+    <div><dt>Anunțat în</dt><dd>Decembrie 2024</dd></div>
+    <div><dt>Test</dt><dd>În condiții reale de transport</dd></div>
+  </dl></div></section>'''
+
+
+def build_certificate_links():
+    """The certificate names on the home page. They lead to the scans on the about page."""
+    links_html = ""
+    for image_file, certificate_name, subject in CERTIFICATES:
+        links_html += f'<a class="fade-in" href="despre.html#certificate"><strong>{certificate_name}</strong><span>{subject}</span><span class="card-link">Vezi certificatul →</span></a>'
+    return f'<div class="certificate-links">{links_html}</div>'
 
 
 def build_company_values():
@@ -354,27 +399,67 @@ def build_press_logos():
 def build_home_page():
     page_content = build_slideshow() + build_key_figures() + f'''
 <section class="section" id="ce-facem">{build_section_heading("Cu ce ne ocupăm", "Serviciile noastre")}{build_service_cards()}</section>
+{build_electric_trucks_section()}
 <section class="section two-columns">
   <div class="photo-collage fade-in"><img src="{IMAGE_FOLDER}g11.jpg" alt="Camion LG Trans acoperit de zăpadă" loading="lazy"><img src="{IMAGE_FOLDER}g14.jpg" alt="Flota LG Trans" loading="lazy"></div>
   <div class="fade-in"><p class="section-label">Despre LG Trans</p><h2>Experți cu renume</h2>
     <p>LG Trans are o echipă de peste <b>300 de angajați</b> și are un număr de peste <b>100 de camioane</b> care circulă atât la nivel național, cât și internațional.</p>
     <a class="button" href="despre.html">Vezi mai multe</a></div>
 </section>
+<section class="section">{build_section_heading("Calitate", "Certificatele noastre")}{build_certificate_links()}</section>
+<section class="section">{build_section_heading("Parteneri", "Clienții noștri")}{build_client_logos()}</section>
 <section class="section">{build_section_heading("Valorile noastre", "Ce ne recomandă")}
   {build_company_values()}
 </section>
-<section class="section">{build_section_heading("Parteneri", "Clienții noștri")}{build_client_logos()}</section>
 <section class="section">{build_section_heading("În presă", "Povestea noastră a fost spusă și de")}
   {build_press_logos()}
 </section>
 <section class="section"><details class="public-notice fade-in"><summary>Anunț public de mediu – SC LG TRANS SRL</summary>
 <p>SC LG TRANS SRL anunță publicul interesat asupra depunerii solicitării de emitere a acordului de mediu pentru proiectul „Elaborarea documentației în vederea obținerii autorizație de construire pentru parc fotovoltaic al locului de consum și producere prosumator – Parc logistic + CEF PA = 2MWp+IS PI =2.09MW” propus a fi amplasat în comuna Moldovenești, localitatea Bădeni, FN, identificat prin CF nr. 55471, 55368, 57263, 57264 Moldovenești, județul Cluj. Informațiile privind proiectul propus pot fi consultate la sediul din Cluj-Napoca, str. Calea Dorobanților, nr. 99 și la SC LG TRANS SRL cu sediul în sat Bădeni, Com. Moldovenești, str. Canton, nr. I 51, jud. Cluj, în zilele de luni–joi între orele 09:00–14:00. Observațiile publicului se primesc zilnic la sediul DJM Cluj, din mun. Cluj-Napoca, str. Calea Dorobanților, nr. 99, jud. Cluj.</p></details></section>'''
-    save_page("index.html", "LG Trans – Transport Silo din România", page_content)
+    save_page("index.html", "LG Trans – Transport silo în România și Europa", page_content)
 
 
 # ============================================================
 # 4b. Services page (Servicii)
 # ============================================================
+
+def build_fact_list(title, facts):
+    """A small title with a list under it, or nothing when the list is empty."""
+    if not facts:
+        return ""
+    items_html = "".join(f"<li>{fact}</li>" for fact in facts)
+    return f'<div class="fact-list fade-in">{title}<ul>{items_html}</ul></div>'
+
+
+def build_goods_section():
+    """"Ce transportăm". Hidden while GOODS_TRANSPORTED is empty."""
+    if not GOODS_TRANSPORTED:
+        return ""
+    return f'<section class="section" id="marfuri">{build_section_heading("Mărfuri", "Ce transportăm")}{build_fact_list("", GOODS_TRANSPORTED)}</section>'
+
+
+def build_fleet_section():
+    """"Flota noastră". Hidden while both SILO_SIZES and TRUCK_BRANDS are empty."""
+    if not SILO_SIZES and not TRUCK_BRANDS:
+        return ""
+    lists_html = build_fact_list("<h3>Capacitate silo</h3>", SILO_SIZES) + build_fact_list("<h3>Mărci de camioane</h3>", TRUCK_BRANDS)
+    return f'<section class="section" id="flota">{build_section_heading("Camioane și silozuri", "Flota noastră")}<div class="fact-columns">{lists_html}</div></section>'
+
+
+def build_how_we_work_section():
+    """"Cum lucrăm": four short steps."""
+    steps = [
+        ("Ne trimiți cererea", "Completezi formularul sau ne suni."),
+        ("Îți răspundem cu o ofertă", "O pregătim pe baza detaliilor din cererea ta."),
+        ("Planificăm transportul", "Stabilim împreună încărcarea și descărcarea."),
+        ("Livrăm marfa", "O ducem la destinația stabilită."),
+    ]
+    steps_html = ""
+    for title, description in steps:
+        steps_html += f'<li class="fade-in"><h3>{title}</h3><p>{description}</p></li>'
+    return f'''<section class="section" id="cum-lucram">{build_section_heading("De la cerere la livrare", "Cum lucrăm")}
+  <ol class="steps">{steps_html}</ol><a class="button" href="{QUOTE_FORM_LINK}">Cere ofertă</a></section>'''
+
 
 def build_services_page():
     truck_service_text = "Atât pentru flota noastră, cât și pentru părți terțe, prin intermediul unei echipe formate din oameni competenți asigurăm o mentenanță corespunzătoare. O echipă de mecanici este pusă la dispoziție 24h pentru situațiile de urgență care pot apărea. De asemenea, realizăm servicii complexe de mecanică pentru părți terțe, conform certificatelor tehnice de care dispunem, acordate de Registrul Auto Român."
@@ -419,6 +504,7 @@ def build_services_page():
   <div class="photo-frame fade-in"><img src="{IMAGE_FOLDER}{photo_file}" alt="{title}" loading="lazy"></div>
   <div class="fade-in"><p class="section-label">Serviciul {service_number}</p><h2>{title}</h2>{paragraphs_html}{button_html}</div></section>'''
 
+    page_content += build_goods_section() + build_fleet_section() + build_how_we_work_section()
     save_page("servicii.html", "Servicii – LG Trans", page_content)
 
 
@@ -481,14 +567,8 @@ def build_team_member(person):
 
 
 def build_certificates():
-    # (image file, certificate name)
-    certificates = [
-        ("cert1.jpg", "ISO 14001:2015"),
-        ("cert2.jpg", "ISO 9001"),
-        ("cert3.jpg", "GMP+ B4"),
-    ]
     certificates_html = ""
-    for image_file, certificate_name in certificates:
+    for image_file, certificate_name, subject in CERTIFICATES:
         # "data-photo-viewer" makes the image open full screen when clicked.
         certificates_html += f'<a class="fade-in" href="{IMAGE_FOLDER}{image_file}" data-photo-viewer><img src="{IMAGE_FOLDER}{image_file}" alt="Certificat {certificate_name}" loading="lazy"><span>{certificate_name}</span></a>'
     return f'<div class="certificates">{certificates_html}</div>'

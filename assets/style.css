@@ -260,15 +260,18 @@ h3 {
   background: #0b5f31;
   border-color: #0b5f31;
 }
-/* On top of the dark photo. */
+/* On top of the dark photo and the dark section. */
+.electric-trucks .button-outline,
 .hero .button-outline {
   color: #fff;
   border-color: #fff;
 }
+.electric-trucks .button-outline:hover,
 .hero .button-outline:hover {
   background: #fff;
   color: var(--dark);
 }
+.electric-trucks :focus-visible,
 .hero :focus-visible {
   outline-color: #fff;
 }
@@ -353,21 +356,20 @@ h3 {
   position: relative;
   max-width: 600px;
 }
-.hero .section-label,
+.electric-trucks .section-label,
 .page-banner .section-label {
   color: var(--light-gray);
 }
-.hero h1 em {
-  font-style: normal;
-}
-.hero h1 span {
-  font-size: .6em;
-  font-weight: 500;
-}
-.hero-content>p:not(.section-label) {
+.hero-content p {
   max-width: 500px;
-  margin: 20px 0 30px;
+  margin: 16px 0 30px;
   font-size: 1.2rem;
+}
+.hero-content .hero-slogan {
+  margin: 14px 0 0;
+  font-size: clamp(1.3rem,2vw,1.6rem);
+  font-weight: 600;
+  line-height: 1.3;
 }
 .actions {
   display: flex;
@@ -524,6 +526,114 @@ main>.section:nth-of-type(even) {
 }
 
 /* ============================================================
+   Electric trucks (home page)
+   ============================================================ */
+main>.section.electric-trucks {
+  background: var(--dark);
+  color: #fff;
+}
+.electric-facts div {
+  padding: 20px 0 20px 24px;
+  border-left: 3px solid var(--red);
+  border-bottom: 1px solid rgba(255,255,255,.2);
+}
+.electric-facts div:last-child {
+  border-bottom: 0;
+}
+.electric-facts dt {
+  color: var(--light-gray);
+  font-size: 1rem;
+}
+.electric-facts dd {
+  font-size: clamp(1.25rem,2.2vw,1.7rem);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+/* ============================================================
+   Certificate names (home page)
+   ============================================================ */
+.certificate-links {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 24px;
+}
+.certificate-links a {
+  display: grid;
+  gap: 4px;
+  padding: 24px;
+  background: #fff;
+  border: 1px solid var(--border-color);
+  border-radius: var(--corner);
+  transition: border-color .2s;
+}
+.certificate-links a:hover {
+  border-color: var(--red);
+}
+.certificate-links strong {
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+.certificate-links span {
+  color: var(--text-muted);
+}
+.certificate-links .card-link {
+  margin-top: 10px;
+  color: var(--red);
+  font-weight: 600;
+}
+
+/* ============================================================
+   Services page: how we work, goods, fleet
+   ============================================================ */
+.steps {
+  display: grid;
+  grid-template-columns: repeat(4,1fr);
+  gap: 24px;
+  margin-bottom: 36px;
+  list-style: none;
+  counter-reset: step;
+}
+.steps li {
+  counter-increment: step;
+  padding-top: 18px;
+  border-top: 3px solid var(--red);
+}
+.steps li::before {
+  content: counter(step);
+  display: block;
+  margin-bottom: 8px;
+  color: var(--red);
+  font-size: 2.4rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.steps p {
+  margin-top: 6px;
+  color: var(--text-muted);
+}
+.fact-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 32px;
+}
+.fact-list ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.fact-list h3 {
+  margin-bottom: 14px;
+}
+.fact-list li {
+  padding: 10px 18px;
+  background: #fff;
+  border: 1px solid var(--border-color);
+  border-radius: var(--corner);
+  font-weight: 600;
+}
+
+/* ============================================================
    Company values, client and press logos, public notice
    ============================================================ */
 .values {
@@ -564,6 +674,7 @@ main>.section:nth-of-type(even) {
   grid-template-columns: repeat(4,1fr);
 }
 .press-logos li {
+  min-height: 0;
   padding: 0;
 }
 .press-logos li:hover {
@@ -1050,6 +1161,9 @@ span.member-photo {
   .logo-grid {
     grid-template-columns: repeat(3,1fr);
   }
+  .steps {
+    grid-template-columns: 1fr 1fr;
+  }
   .team-grid {
     grid-template-columns: repeat(3,1fr);
   }
@@ -1088,6 +1202,8 @@ span.member-photo {
     padding-bottom: 32px;
   }
   .service-cards,
+  .certificate-links,
+  .fact-columns,
   .two-columns,
   .footer-columns {
     grid-template-columns: 1fr;
@@ -1113,6 +1229,9 @@ span.member-photo {
   .logo-grid,
   .team-grid {
     grid-template-columns: repeat(2,1fr);
+  }
+  .certificate-links {
+    gap: 12px;
   }
   .certificates {
     gap: 12px;
@@ -1141,7 +1260,8 @@ span.member-photo {
     padding: 8px 12px;
     font-size: 1rem;
   }
-  .form-fields {
+  .form-fields,
+  .steps {
     grid-template-columns: 1fr;
   }
   .form-box .button {
