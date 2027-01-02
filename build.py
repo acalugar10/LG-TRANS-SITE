@@ -19,7 +19,13 @@ SECOND_PHONE_LINK = "+40786315663"
 OFFICE_EMAIL = "office@lgtrans.ro"
 GOOGLE_MAPS_LINK = "https://www.google.com/maps/place/LG+Trans/@46.5309819,23.7784964,17z/data=!3m1!4b1!4m6!3m5!1s0x474968d9fb2b2a09:0xefb7c021ce2208b!8m2!3d46.5309819!4d23.7810713!16s%2Fg%2F1hdzcqmk9"
 MAP_PIN_POSITION = "46.5309819,23.7810713"   # latitude,longitude of the pin on the contact page
-HEAD_OFFICE_ADDRESS = "407430 Moldovenesti"
+HEAD_OFFICE_ADDRESS = "407430 Moldovenești"
+
+# Second address, shown next to the one above. TO CONFIRM: which one is correct.
+# Leave SECOND_ADDRESS empty ("") to hide it everywhere.
+SECOND_ADDRESS = "Str. Clujului 97, 401180 Turda"
+SECOND_ADDRESS_MAPS_LINK = "https://www.google.com/maps/search/?api=1&query=Str.+Clujului+97,+401180+Turda"
+
 IMAGE_FOLDER = "assets/img/"
 
 
@@ -69,9 +75,32 @@ def build_menu(current_file_name):
     return menu_html
 
 
+def build_contact_boxes():
+    """The clickable boxes with email, phones and addresses (contact and join the team pages)."""
+    # (label, text shown, link)
+    contact_details = [
+        ("Email", OFFICE_EMAIL, f"mailto:{OFFICE_EMAIL}"),
+        ("Telefon", MAIN_PHONE, f"tel:{MAIN_PHONE_LINK}"),
+        ("Telefon", SECOND_PHONE, f"tel:{SECOND_PHONE_LINK}"),
+        ("Adresă", HEAD_OFFICE_ADDRESS, GOOGLE_MAPS_LINK),
+    ]
+    if SECOND_ADDRESS:
+        contact_details.append(("Adresă", SECOND_ADDRESS, SECOND_ADDRESS_MAPS_LINK))
+
+    boxes_html = ""
+    for label, shown_text, link in contact_details:
+        boxes_html += f'<a class="fade-in" href="{link}"><small>{label}</small><strong>{shown_text}</strong></a>'
+    return f'<div class="contact-boxes">{boxes_html}</div>'
+
+
 def save_page(file_name, page_title, page_content):
     """Wraps the content with the header and footer, then writes the file."""
     menu_html = build_menu(file_name)
+
+    second_address_html = ""
+    if SECOND_ADDRESS:
+        second_address_html = f'<p>Adresă: <a href="{SECOND_ADDRESS_MAPS_LINK}" target="_blank" rel="noopener">{SECOND_ADDRESS}</a></p>'
+
     page_html = f"""<!DOCTYPE html>
 <html lang="ro">
 <head>
@@ -107,11 +136,11 @@ def save_page(file_name, page_title, page_content):
       <p>Email: <a href="mailto:{OFFICE_EMAIL}">{OFFICE_EMAIL}</a></p>
       <p>Telefon: <a href="tel:{MAIN_PHONE_LINK}">{MAIN_PHONE}</a></p>
       <p>Telefon: <a href="tel:{SECOND_PHONE_LINK}">{SECOND_PHONE}</a></p>
-      <p>Sediu: <a href="{GOOGLE_MAPS_LINK}" target="_blank" rel="noopener">{HEAD_OFFICE_ADDRESS}</a></p>
+      <p>Adresă: <a href="{GOOGLE_MAPS_LINK}" target="_blank" rel="noopener">{HEAD_OFFICE_ADDRESS}</a></p>{second_address_html}
       <p><a href="https://www.facebook.com/LG-Trans-171861509527927" target="_blank" rel="noopener">Facebook ↗</a></p>
     </div>
     <div><h3>Date Companie</h3>
-      <p>LG TRANS SRL</p><p>CUI: 14871250</p><p>CIF: J12/1704/2002</p><p>Sediu Social: {HEAD_OFFICE_ADDRESS}</p>
+      <p>LG TRANS SRL</p><p>CUI: 14871250</p><p>Nr. Reg. Com.: J12/1704/2002</p><p>Sediu Social: {HEAD_OFFICE_ADDRESS}</p>
     </div>
   </div>
   <p class="copyright">© LG Trans SRL</p>
@@ -159,7 +188,7 @@ def build_key_figures():
 
 def build_slideshow():
     """The big changing photo at the top of the home page."""
-    slide_photos = ["g5.jpg", "g7.png", "g12.jpg", "g16.jpg"]
+    slide_photos = ["g5.jpg", "g7.jpg", "g12.jpg", "g16.jpg"]
 
     slides_html = ""
     dots_html = ""
@@ -242,7 +271,7 @@ def build_home_page():
 <section class="section" id="ce-facem">{build_section_heading("Cu ce ne ocupăm", "Serviciile noastre")}{build_service_cards()}</section>
 <section class="section two-columns">
   <div class="photo-collage fade-in"><img src="{IMAGE_FOLDER}g11.jpg" alt="Camion LG Trans acoperit de zăpadă" loading="lazy"><img src="{IMAGE_FOLDER}g14.jpg" alt="Flota LG Trans" loading="lazy"></div>
-  <div class="fade-in"><p class="section-label">Despre LG Trans</p><h2>Experți cu renume<span class="red-dot" aria-hidden="true"></span></h2>
+  <div class="fade-in"><p class="section-label">Despre LG Trans</p><h2>Experți cu renume</h2>
     <p>LG Trans are o echipă de peste <b>300 de angajați</b> și are un număr de peste <b>100 de camioane</b> care circulă atât la nivel național, cât și internațional.</p>
     <a class="button" href="despre.html">Vezi mai multe</a></div>
 </section>
@@ -297,7 +326,7 @@ def build_services_page():
 
         page_content += f'''<section class="{section_classes}" id="{section_name}">
   <div class="photo-frame fade-in"><img src="{IMAGE_FOLDER}{photo_file}" alt="{title}" loading="lazy"></div>
-  <div class="fade-in"><p class="section-label">Serviciul 0{service_number}</p><h2>{title}</h2>{paragraphs_html}<a class="button" href="tel:{MAIN_PHONE_LINK}">Contactează-ne acum</a></div></section>'''
+  <div class="fade-in"><p class="section-label">Serviciul {service_number}</p><h2>{title}</h2>{paragraphs_html}<a class="button" href="tel:{MAIN_PHONE_LINK}">Contactează-ne acum</a></div></section>'''
 
     save_page("servicii.html", "Servicii – LG Trans", page_content)
 
@@ -309,15 +338,15 @@ def build_services_page():
 # One entry for each person. Leave "" where there is no information.
 TEAM_MEMBERS = [
     {"name": "Teodor Călugăr", "role": "Fondator și CEO", "phone": "+40 744 688 238",
-     "email": "teodor.calugar@lgtrans.ro", "languages": "Engleză, Română", "photo": "team-teodor.png"},
+     "email": "teodor.calugar@lgtrans.ro", "languages": "Engleză, Română", "photo": "team-teodor.jpg"},
     {"name": "Cosmin Jac", "role": "Dispecer Național Silo", "phone": "+40 754 069 452",
-     "email": OFFICE_EMAIL, "languages": "Română", "photo": "team-cosmin.png"},
+     "email": OFFICE_EMAIL, "languages": "Română", "photo": "team-cosmin.jpg"},
     {"name": "Similia Bandura", "role": "Resurse Umane", "phone": "+40 264 313 343",
      "email": OFFICE_EMAIL, "languages": "Engleză, Română", "photo": ""},
     {"name": "Andrea Cocis", "role": "Contabilitate și Salarizare", "phone": "",
      "email": "", "languages": "", "photo": ""},
     {"name": "Nicu Bandura", "role": "Manager de vânzări", "phone": "+40 757 104 373",
-     "email": OFFICE_EMAIL, "languages": "Engleză, Maghiară", "photo": "team-nicu.png"},
+     "email": OFFICE_EMAIL, "languages": "Engleză, Maghiară", "photo": "team-nicu.jpg"},
     {"name": "Daniel Chetan", "role": "Manager de achiziții", "phone": "+40 757 104 379",
      "email": "aprovizionare@lgtrans.ro", "languages": "Engleză, Română", "photo": "team-daniel.jpg"},
     {"name": "Alexandru Nemeth", "role": "Dispecer Național Silo", "phone": "+40 756 134 868",
@@ -325,9 +354,9 @@ TEAM_MEMBERS = [
     {"name": "Ioana Jac", "role": "Secretariat", "phone": "+40 264 313 343",
      "email": OFFICE_EMAIL, "languages": "Română", "photo": ""},
     {"name": "Bria Vasile", "role": "Dispecer Internațional Silo & ISO", "phone": "+40 786 806 888",
-     "email": OFFICE_EMAIL, "languages": "Engleză, Maghiară", "photo": "team-bria.png"},
+     "email": OFFICE_EMAIL, "languages": "Engleză, Maghiară", "photo": "team-bria.jpg"},
     {"name": "Raluca Călugăr", "role": "CFO", "phone": "+40 744 340 897",
-     "email": "raluca.calugar@lgtrans.ro", "languages": "Engleză, Română", "photo": "team-raluca.png"},
+     "email": "raluca.calugar@lgtrans.ro", "languages": "Engleză, Română", "photo": "team-raluca.jpg"},
     {"name": "Claudiu Cociș", "role": "Facturare și Contabilitate", "phone": "+40 264 313 343",
      "email": "contabilitate@lgtrans.ro", "languages": "Engleză", "photo": ""},
     {"name": "Ovidiu Popa", "role": "Dispecer Național & Bulgaria Silo", "phone": "+40 786 315 725",
@@ -363,9 +392,9 @@ def build_team_member(person):
 def build_certificates():
     # (image file, certificate name)
     certificates = [
-        ("cert1.png", "ISO 14001:2015"),
-        ("cert2.png", "ISO 9001"),
-        ("cert3.png", "GMP+ B4"),
+        ("cert1.jpg", "ISO 14001:2015"),
+        ("cert2.jpg", "ISO 9001"),
+        ("cert3.jpg", "GMP+ B4"),
     ]
     certificates_html = ""
     for image_file, certificate_name in certificates:
@@ -406,8 +435,8 @@ def build_about_page():
 
 # To add a photo, put it in assets/img/ and add its file name here.
 GALLERY_PHOTOS = [
-    "g1.png", "g2.jpg", "g3.jpeg", "g4.jpg", "g5.jpg", "g6.jpg",
-    "g7.png", "g8.png", "g9.jpeg", "g10.jpg", "g11.jpg", "g12.jpg",
+    "g1.jpg", "g2.jpg", "g3.jpeg", "g4.jpg", "g5.jpg", "g6.jpg",
+    "g7.jpg", "g8.jpg", "g9.jpeg", "g10.jpg", "g11.jpg", "g12.jpg",
     "g13.jpg", "g14.jpg", "g15.jpg", "g16.jpg", "g17.jpg", "g18.jpg",
 ]
 
@@ -417,7 +446,7 @@ def build_gallery_page():
     for photo_number, photo_file in enumerate(GALLERY_PHOTOS, start=1):
         photos_html += f'<a class="fade-in" href="{IMAGE_FOLDER}{photo_file}" data-photo-viewer><img src="{IMAGE_FOLDER}{photo_file}" alt="Flota LG Trans, fotografia {photo_number}" loading="lazy"></a>'
 
-    banner_html = build_page_banner("Galerie", "Flota noastră, pe drumurile din România și Europa.", "g7.png")
+    banner_html = build_page_banner("Galerie", "Flota noastră, pe drumurile din România și Europa.", "g7.jpg")
     page_content = banner_html + f'<section class="section"><div class="gallery">{photos_html}</div></section>'
     save_page("galerie.html", "Galerie – LG Trans", page_content)
 
@@ -427,19 +456,8 @@ def build_gallery_page():
 # ============================================================
 
 def build_contact_page():
-    # (label, text shown, link)
-    contact_details = [
-        ("Email", OFFICE_EMAIL, f"mailto:{OFFICE_EMAIL}"),
-        ("Telefon", MAIN_PHONE, f"tel:{MAIN_PHONE_LINK}"),
-        ("Telefon", SECOND_PHONE, f"tel:{SECOND_PHONE_LINK}"),
-        ("Sediu", HEAD_OFFICE_ADDRESS, GOOGLE_MAPS_LINK),
-    ]
-    boxes_html = ""
-    for label, shown_text, link in contact_details:
-        boxes_html += f'<a class="fade-in" href="{link}"><small>{label}</small><strong>{shown_text}</strong></a>'
-
     banner_html = build_page_banner("Contact", "Scrie-ne sau sună-ne. Îți răspundem cu drag.", "g9.jpeg")
-    page_content = banner_html + f'''<section class="section"><div class="contact-boxes">{boxes_html}</div>
+    page_content = banner_html + f'''<section class="section">{build_contact_boxes()}
   <div class="map fade-in"><iframe title="Harta sediului LG Trans" loading="lazy" src="https://www.google.com/maps?q={MAP_PIN_POSITION}&z=16&output=embed"></iframe></div>
   <p class="centered"><a class="button button-outline" href="{GOOGLE_MAPS_LINK}" target="_blank" rel="noopener">Deschide în Google Maps</a></p></section>'''
     save_page("contact.html", "Contact – LG Trans", page_content)
@@ -450,23 +468,12 @@ def build_contact_page():
 # ============================================================
 
 def build_careers_page():
-    # (label, text shown, link)
-    ways_to_apply = [
-        ("E-mail", OFFICE_EMAIL, f"mailto:{OFFICE_EMAIL}"),
-        ("Telefon", MAIN_PHONE, f"tel:{MAIN_PHONE_LINK}"),
-        ("Telefon", SECOND_PHONE, f"tel:{SECOND_PHONE_LINK}"),
-        ("Unde ne găsiți", HEAD_OFFICE_ADDRESS, GOOGLE_MAPS_LINK),
-    ]
-    boxes_html = ""
-    for label, shown_text, link in ways_to_apply:
-        boxes_html += f'<a class="fade-in" href="{link}"><small>{label}</small><strong>{shown_text}</strong></a>'
-
     banner_html = build_page_banner(
         "Alătură-te echipei!",
         "Avem peste 300 de angajați și vrem să creștem cu fericire echipa.",
         "g9.jpeg",
     )
-    page_content = banner_html + f'<section class="section"><div class="contact-boxes">{boxes_html}</div></section>'
+    page_content = banner_html + f'<section class="section">{build_contact_boxes()}</section>'
     save_page("AlaturateEchipei.html", "Alătură-te echipei – LG Trans", page_content)
 
 

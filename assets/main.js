@@ -7,7 +7,7 @@
 
 const SECONDS_PER_SLIDE = 6;
 const COUNTING_DURATION_MILLISECONDS = 1400;
-const TEXT_LEAVE_MILLISECONDS= 600;
+const TEXT_LEAVE_MILLISECONDS = 600;
 const SWIPE_DISTANCE_PIXELS = 50;
 
 // Some visitors turn on "reduce motion" on their device. We respect that.
@@ -58,47 +58,47 @@ window.addEventListener('scroll', updateProgressLine, { passive: true });
 // ------------------------------------------------------------
 // 3. Slideshow
 // ------------------------------------------------------------
+const hero = document.querySelector('.hero');
 const slides = document.querySelectorAll('.slide');
 const slideDots = document.querySelectorAll('.slide-dots button');
 const heroText = document.querySelector('.hero-content');
 let currentSlideNumber = 0;
 let slideshowTimer;
 
-function showSlide(slideNumber) 
-{
-  if(slideNumber === currentSlideNumber)
-  {
+// isGoingBack decides the direction in which the photos move.
+function showSlide(slideNumber, isGoingBack) {
+  if (slideNumber === currentSlideNumber) {
     return;
   }
 
+  const previousSlideNumber = currentSlideNumber;
+  currentSlideNumber = slideNumber;
 
-const previousSlideNumber = currentSlideNumber;
-currentSlideNumber = slideNumber;
+  hero.classList.toggle('is-going-back', isGoingBack);
+  slides.forEach((slide, position) => {
+    slide.classList.toggle('is-current', position === currentSlideNumber);
+    slide.classList.toggle('is-leaving', position === previousSlideNumber);
+  });
+  slideDots.forEach((dot, position) => {
+    dot.classList.toggle('is-current', position === currentSlideNumber);
+  });
 
-slides.forEach((slide,position) =>
-{
-  slide.classList.toggle('is-current', position === currentSlideNumber);
-  slide.classList.toggle('is-leaving', position === previousSlideNumber);
-});
-slideDots.forEach((dot, position) =>
-{
-  dot.classList.toggle('is-current', position === currentSlideNumber);
-});
-heroText.classList.add('is-leaving');
-setTimeout(() => {
-  heroText.classList.remove('is-leaving');
-}, TEXT_LEAVE_MILLISECONDS);
-
+  heroText.classList.add('is-leaving');
+  setTimeout(() => {
+    heroText.classList.remove('is-leaving');
+  }, TEXT_LEAVE_MILLISECONDS);
 }
+
 function showNextSlide() {
   // After the last slide, go back to the first one.
   const nextSlideNumber = (currentSlideNumber + 1) % slides.length;
-  showSlide(nextSlideNumber);
+  showSlide(nextSlideNumber, false);
 }
-function showPreviousSlide()
-{
+
+function showPreviousSlide() {
+  // Before the first slide comes the last one.
   const previousSlideNumber = (currentSlideNumber - 1 + slides.length) % slides.length;
-  showSlide(previousSlideNumber);
+  showSlide(previousSlideNumber, true);
 }
 
 function startSlideshow() {
@@ -112,12 +112,11 @@ function startSlideshow() {
 if (slides.length > 0) {
   slideDots.forEach((dot, position) => {
     dot.addEventListener('click', () => {
-      showSlide(position);
+      showSlide(position, position < currentSlideNumber);
       startSlideshow(); // restart the timer, so the chosen photo stays a while
     });
   });
 
-  const hero = document.querySelector('.hero');
   let swipeStartX = null; // null means: not swiping
 
   hero.addEventListener('pointerdown', (event) => {
